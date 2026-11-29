@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=432,initial-scale=1">
+<title>Reel composer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@600&display=swap">
+<style>
+/* A 432x768 (9:16) stage, recorded at 2.5x = 1080x1920.
+   TikTok covers roughly the bottom 22% and a strip on the right with its own UI,
+   so captions live in the top band and nothing important sits bottom-right. */
+:root{--c:#ff4fa3;--bg:#0b0812;--fg:#f3eeff}
+*{box-sizing:border-box;margin:0}
+html{zoom:2.5}
+html,body{width:432px;height:768px;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font-family:"Press Start 2P",monospace;position:relative;
+  background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),var(--bg)}
+.cap{position:absolute;left:0;right:0;top:28px;text-align:center;padding:0 20px;display:flex;flex-direction:column;gap:12px;align-items:center;z-index:3}
+.cap .n{font-size:11px;color:var(--c);letter-spacing:2px}
+.cap h1{font-size:25px;line-height:1.3;color:#fff;text-shadow:0 0 18px var(--c),3px 3px 0 #000}
+.cap p{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:19px;color:#fff;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:6px}
+.frame{position:absolute;left:21px;top:148px;width:390px;height:700px;border-radius:22px;overflow:hidden;
+  box-shadow:0 0 0 3px #000,0 0 30px color-mix(in srgb,var(--c) 55%,transparent);z-index:2;transform-origin:50% 30%}
+.frame iframe{width:390px;height:700px;border:0;display:block}
+.shake{animation:shake .5s steps(10)}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,4px) rotate(-1deg)}40%{transform:translate(6px,-5px) rotate(1deg)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+.flash{position:absolute;inset:0;background:#ff1030;opacity:0;z-index:4;pointer-events:none}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+
+/* title + end cards */
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:0 26px 120px}
+.card h1{font-size:34px;line-height:1.35;background:linear-gradient(90deg,#ff4fa3,#ffd23f 50%,#3fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #000)}
+.card .big{font-size:58px;color:#ffd23f;text-shadow:0 0 24px #ffd23f,4px 4px 0 #000}
+.card p{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:21px;line-height:1.35}
+.card .pill{font-size:11px;padding:10px 14px;border:3px solid #fff;border-radius:10px;line-height:1.6}
+.trio{display:flex;gap:10px}
+.trio span{width:110px;height:60px;border-radius:10px;border:3px solid #000;box-shadow:0 0 16px var(--k)}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.d1{animation-delay:.25s}.d2{animation-delay:.55s}.d3{animation-delay:.85s}.d4{animation-delay:1.15s}
+.blink{animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.35}}
+.studio{font-size:15px;color:#FF8C2B;letter-spacing:2px}
+.url{font-family:"Chakra Petch",sans-serif;font-size:15px;color:#cfc5ea;word-break:break-all}
+</style>
+</head>
+<body>
+<script>
+const q = new URLSearchParams(location.search), mode = q.get('mode');
+document.documentElement.style.setProperty('--c', q.get('c') || '#ff4fa3');
+if (mode === 'title') {
+  document.body.innerHTML = `<div class="card">
+    <div class="big pop">3</div>
+    <h1 class="pop d1">FREE 8-BIT MUSIC MAKERS</h1>
+    <p class="pop d2">Make the soundtrack for <u>your</u> game</p>
+    <div class="trio pop d3"><span style="background:#221a33;--k:#ff4fa3"></span><span style="background:#0f3a2a;--k:#ff4a5a"></span><span style="background:#1a1416;--k:#b6ff3b"></span></div>
+    <p class="pill pop d4">NO INSTALL · WORKS ON YOUR PHONE</p></div>`;
+} else if (mode === 'end') {
+  document.body.innerHTML = `<div class="card">
+    <h1 class="pop">100% FREE</h1>
+    <p class="pop d1">Export looping WAVs for<br>Godot &amp; Unreal</p>
+    <p class="pill pop d2 blink">▶ LINK IN BIO</p>
+    <div class="studio pop d3">MADE BY 3BL_INDIE</div>
+    <div class="url pop d4">jamesbell2021.github.io<br>/free_music_makers</div></div>`;
+} else {
+  document.body.innerHTML = `<div class="cap"><div class="n">${q.get('n') || ''}</div><h1>${q.get('t') || ''}</h1><p>${q.get('s') || ''}</p></div>
+    <div class="frame" id="frame"><iframe id="tool" src="${q.get('src')}"></iframe></div><div class="flash" id="flash"></div>`;
+}
+window.scare = () => { const f = document.getElementById('frame'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); const l = document.getElementById('flash'); l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); };
+</script>
+</body>
+</html>

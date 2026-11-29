@@ -1,0 +1,22 @@
+# TikTok reel
+
+`free-music-makers-reel.mp4`: 27 seconds, 1080x1920 (9:16), 30 fps, H.264 + AAC,
+loudness normalised to -14 LUFS (the level TikTok, Reels and Shorts aim for).
+
+Title card, then each tool playing its own demo (Bit Pocket, Jingle Bits, Grave
+Bits with a jump scare), then an end card with the link. Captions sit in the top
+third so TikTok's buttons and caption text don't cover them.
+
+## Remaking it
+
+Everything in `source/` runs from this repo's folder layout (paths assume
+`/home/user/free_music_makers`; edit `TOOL` in `record.js` if yours differs):
+
+1. `node record.js` records the five clips with Playwright, scaled to 1080x1920
+   with CSS zoom, and renders each demo's audio offline with the tool's own engine.
+2. `node bed.js` and `node bed2.js` render the music under the title and end cards.
+   The title bed starts two bars early, so beat one still lands on the PLAY press.
+3. `python3 cut.py` trims, joins and mixes everything with ffmpeg.
+
+Captions are in `record.js` (the `t=` and `s=` parts of each tool's URL) and the
+cards are in `composer.html`.
