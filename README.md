@@ -1,0 +1,87 @@
+# Free Music Makers · 3BL_Indie
+
+Free 8-bit music and sound effect makers that run in your browser, made for
+students and anyone building their own games.
+**Start here:** https://jamesbell2021.github.io/free_music_makers/
+
+| Tool | Folder | What it's for |
+|---|---|---|
+| Bit Pocket | `bit-pocket/` | Chiptune music for any game |
+| Jingle Bits | `jingle-bits/` | Christmas music and platformer sound effects |
+
+Each tool is one self-contained `index.html` with no libraries. Copy the folder
+anywhere, or open the file straight from your computer, and it works.
+
+Made by [3BL_Indie](https://jamesbell2021.github.io/gamesdevni-site/), a dad and
+twin sons making games in County Down. Forged in Formation is coming to Steam.
+
+---
+
+# Bit Pocket · Chiptune Sequencer
+
+A pocket-sized, phone-first step sequencer for writing **original 8-bit music for
+student games**. It runs in any modern browser with nothing to install. Tunes save
+in the browser, and finished music exports as a **WAV that loops cleanly** in Godot
+or Unreal.
+
+**Play it:** https://jamesbell2021.github.io/free_music_makers/bit-pocket/
+
+## What it does
+
+| Feature | Details |
+|---|---|
+| 4 chip channels | Pulse 1 (lead), Pulse 2 (harmony), Triangle (bass), Noise (drums). Each channel plays one note at a time, as real sound chips did. |
+| 16-step pads | Tap to place notes. Tap a lit pad to select it, then play a key to change its note. Long-press to select without changing anything. |
+| Sound knobs | VOL, TONE (pulse width or bass wave), DECAY, GATE, plus BPM and SWING. |
+| Step effects | Major and minor chord arpeggios, vibrato, glide, pitch drop, octave flicker, 4x roll. |
+| Drum kit | Kick, snare, clap, hats, crash, toms, plus arcade sounds: laser, coin, power-up, boom. |
+| Live recording | REC + PLAY records what you tap, quantised to 16ths. REC while stopped types notes in one step at a time. |
+| Patterns & song | 16 patterns, copy/paste, and a song chain of up to 128 bars. |
+| Key & scale lock | Pick a key and lock the keyboard so every note fits. DICE fills a track with a random in-key idea to edit. |
+| Live FX | Hold CRUSH, FILTER or REPEAT while performing. These are live only and are not exported. |
+| Saving | Autosaves, keeps a named library in the browser, and backs up or opens `.bitpocket.json` files for moving between school PCs. |
+| WAV export | Song or pattern, 1 to 8 repeats, 44.1 kHz/16-bit down to 22 kHz/8-bit. **Seamless loop** renders the tune twice and keeps the second pass, so echoes from the end wrap into the start. Mute tracks to export stems. |
+
+## Using the WAV in an engine
+
+- **Godot 4:** select the WAV, then in the Import dock set *Loop Mode* to *Forward* and click *Reimport*. Play it with an `AudioStreamPlayer`.
+- **Unreal:** open the Sound Wave and tick *Looping*.
+
+## Teaching notes
+
+- The four-channel limit is deliberate. Students have to think in lead, harmony,
+  bass and drums the way NES-era composers did, and they learn why arpeggios
+  were used to fake chords.
+- Ask students to export stems (mute all but one track) and evidence each
+  channel's role in their audio documentation.
+- Everything is original: the synth engine, the drum kit and the demo tune were
+  all made for this tool. Student tunes are their own work.
+
+## Tech
+
+One self-contained `index.html` using the Web Audio API with no libraries.
+Live playback and WAV export share one `Engine` class (the export uses an
+`OfflineAudioContext`), so the exported file matches what students hear.
+Notes are scheduled with a look-ahead clock so timing stays tight on phones.
+
+---
+
+# Jingle Bits · Xmas Sound Workshop (`xmas/`)
+
+A Christmas edition of Bit Pocket for **8-bit Christmas platformers**. It has the same
+sequencer and LCD screen, plus:
+
+| Extra | Details |
+|---|---|
+| SFX Workshop | 10 starting sounds (Jump, Present, Snowball, Stomp, Hurt, Magic, Bell, Ho Ho Ho, Freeze, Extra Life). 12 sliders, plus Mutate, Random and Undo. Exports mono 44.1 kHz WAVs for Godot's AudioStreamPlayer2D. |
+| Christmas kit | Sleigh-bell jingle, church bell and reindeer hoof, plus Jump, Present, Snowball and Magic as drum pads you can sequence. |
+| Bell tone | Pulse channels gain a glockenspiel-style BELL wave. With ARP+ it makes sparkly chords. |
+| Demo | The chorus of *Jingle Bells* (1857, public domain), arranged for four chip channels as a 16-bar seamless loop. |
+| Look | Candy-cane handheld, frost, holly, candy and night LCD colours, a dancing snowman and snowfall. |
+
+**Play it:** https://jamesbell2021.github.io/free_music_makers/jingle-bits/
+
+Tunes save separately from Bit Pocket (`.jinglebits.json`), because the two drum kits differ.
+
+**Copyright note for students:** traditional carols are public domain and safe to
+arrange. Modern Christmas pop songs are not.

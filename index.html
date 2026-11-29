@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free Music Makers · 3BL_Indie</title>
+<meta name="description" content="Free 8-bit music and sound effect makers that play in your browser. Make chiptunes for your own games and export looping WAVs. From 3BL_Indie, County Down.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Music Makers by 3BL_Indie">
+<meta property="og:description" content="Make 8-bit music and sound effects for your own games, free in your browser. Export looping WAVs for Godot and Unreal.">
+<meta property="og:url" content="https://jamesbell2021.github.io/free_music_makers/">
+<meta property="og:image" content="https://jamesbell2021.github.io/free_music_makers/bit-pocket/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120d1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;600&display=swap">
+<style>
+/* Layout: one centred column; two tool cards side by side on wide screens, stacked on phones.
+   Single dark arcade look shared with the tools themselves. */
+:root{
+  color-scheme:dark;
+  --bg:#120d1c; --panel:#1d1530; --edge:#0a0710; --fg:#efe8ff; --dim:#a596c8;
+  --pink:#ff4fa3; --gold:#ffd23f; --cyan:#3fd0ff; --green:#7dff6a; --orange:#FF8C2B;
+  --font-pixel:"Press Start 2P",ui-monospace,"Courier New",monospace;
+  --font-body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font-family:var(--font-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;
+  background:radial-gradient(120% 50% at 50% -10%,#3a1f5c 0%,transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px),var(--bg)}
+a{color:var(--gold)}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+header{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--font-pixel);font-size:9px;letter-spacing:2px;color:var(--pink);margin:0}
+h1{font-family:var(--font-pixel);font-size:clamp(22px,5vw,40px);line-height:1.35;margin:0;text-wrap:balance;
+  background:linear-gradient(90deg,var(--pink),var(--gold) 50%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:62ch;margin:0;color:#d9d0f0;font-size:clamp(16px,2vw,19px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--edge);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--fg);
+  box-shadow:6px 6px 0 var(--c);transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translate(-2px,-3px);box-shadow:8px 9px 0 var(--c)}
+.card img{width:100%;height:auto;aspect-ratio:640/349;object-fit:cover;display:block;border-bottom:3px solid var(--edge)}
+.card .txt{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h2{font-family:var(--font-pixel);font-size:clamp(15px,2.4vw,19px);margin:0;color:var(--c)}
+.card p{margin:0;color:#cfc5ea}
+.card ul{margin:0;padding-left:18px;color:#cfc5ea;font-size:15px}
+.go{margin-top:auto;align-self:flex-start;font-family:var(--font-pixel);font-size:9px;padding:12px 14px;border-radius:8px;background:var(--c);color:#16101f;box-shadow:0 3px 0 var(--edge)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.how div{background:#170f26;border:2px solid var(--edge);border-radius:12px;padding:14px 16px}
+.how h3{font-family:var(--font-pixel);font-size:9px;color:var(--gold);margin:0 0 8px;line-height:1.5}
+.how p{margin:0;font-size:15px;color:#cfc5ea}
+.studio{background:linear-gradient(135deg,#1b1206,#0b0705);border:3px solid var(--orange);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 30px rgba(255,140,43,.15)}
+.studio .eyebrow{color:var(--orange)}
+.studio h2{font-family:var(--font-pixel);font-size:clamp(14px,2.4vw,18px);margin:0;line-height:1.5;color:#fff4e6}
+.studio p{margin:0;color:#e8d6c2;max-width:65ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-family:var(--font-pixel);font-size:9px;padding:12px 14px;border-radius:8px;border:2px solid var(--orange);color:#fff4e6;text-decoration:none;box-shadow:0 3px 0 #000}
+.btn.solid{background:var(--orange);color:#1b1206}
+footer{font-size:13px;color:var(--dim);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">FREE TOOLS FROM 3BL_INDIE</p>
+    <h1>FREE MUSIC MAKERS</h1>
+    <p class="lead">Make your own 8-bit music and sound effects for the games you build. They run in your browser and work best on a phone held upright. There's nothing to install and no account to make. Export a WAV that loops cleanly in Godot or Unreal.</p>
+  </header>
+
+  <section class="cards" aria-label="The music makers">
+    <a class="card" href="bit-pocket/" style="--c:var(--pink)">
+      <img src="bit-pocket/thumb.jpg" alt="Bit Pocket: a purple handheld with a green LCD screen showing a four-track step sequencer, knobs and pink step pads" width="640" height="349">
+      <span class="txt">
+        <h2>BIT POCKET</h2>
+        <p>A pocket chiptune sequencer with four sound-chip channels.</p>
+        <ul>
+          <li>Two pulse leads, triangle bass, noise drums with lasers and coins</li>
+          <li>Chord arps, vibrato, slides, drops and rolls</li>
+          <li>16 patterns, song chain, live recording, scale lock</li>
+        </ul>
+        <span class="go">MAKE MUSIC ▶</span>
+      </span>
+    </a>
+    <a class="card" href="jingle-bits/" style="--c:#ff4a5a">
+      <img src="jingle-bits/thumb.jpg" alt="Jingle Bits: a candy-cane striped handheld with an icy LCD screen, a dancing snowman and red step pads" width="640" height="349">
+      <span class="txt">
+        <h2>JINGLE BITS</h2>
+        <p>The Christmas edition, made for festive platformers.</p>
+        <ul>
+          <li>Sleigh bells, church bells, reindeer hooves and a bell tone</li>
+          <li>SFX workshop: jump, present, snowball, hurt, ho ho ho and more</li>
+          <li>A Jingle Bells demo to pull apart and learn from</li>
+        </ul>
+        <span class="go">MAKE CHRISTMAS MUSIC ▶</span>
+      </span>
+    </a>
+  </section>
+
+  <section class="how" aria-label="How it works">
+    <div><h3>1. TAP A TUNE</h3><p>16 pads, one per sixteenth note. Pick a track, tap the pads, play the keys to set notes.</p></div>
+    <div><h3>2. SAVE IT</h3><p>Tunes save in your browser. Back them up to a file to move between computers.</p></div>
+    <div><h3>3. PUT IT IN YOUR GAME</h3><p>Export a seamless-loop WAV. In Godot set Loop Mode to Forward; in Unreal tick Looping.</p></div>
+  </section>
+
+  <section class="studio" aria-label="About 3BL_Indie">
+    <p class="eyebrow">MADE BY 3BL_INDIE</p>
+    <h2>LIKE THESE? PLAY OUR GAMES</h2>
+    <p>We're a dad and twin sons making games in County Down, Northern Ireland. Our first big game, <b>Forged in Formation</b>, is coming to Steam. There are more than twenty more on itch.io and the Microsoft Store, plus free Christmas games you can play right now.</p>
+    <div class="btns">
+      <a class="btn solid" href="https://jamesbell2021.github.io/gamesdevni-site/#wishlist">WISHLIST ON STEAM</a>
+      <a class="btn" href="https://jamesbell2021.github.io/gamesdevni-site/">VISIT OUR WEBSITE</a>
+      <a class="btn" href="https://jamesbell2021.github.io/gamesdevni-site/#christmas">FREE XMAS GAMES</a>
+    </div>
+  </section>
+
+  <footer>Free Music Makers · original tools by 3BL_Indie. Your tunes stay in your browser. The source code is on <a href="https://github.com/jamesbell2021/free_music_makers">GitHub</a>.</footer>
+</div>
+</body>
+</html>
