@@ -8,6 +8,7 @@ students and anyone building their own games.
 |---|---|---|
 | Bit Pocket | `bit-pocket/` | Chiptune music for any game |
 | Jingle Bits | `jingle-bits/` | Christmas music and platformer sound effects |
+| Grave Bits | `grave-bits/` | Horror music and scary sound effects |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -86,3 +87,19 @@ Tunes save separately from Bit Pocket (`.jinglebits.json`), because the two drum
 
 **Copyright note for students:** traditional carols are public domain and safe to
 arrange. Modern Christmas pop songs are not.
+
+---
+
+# Grave Bits · 8-bit Horror Sound Lab (`grave-bits/`)
+
+The horror edition, for creepy and scary games. **Play it:** https://jamesbell2021.github.io/free_music_makers/grave-bits/
+
+| Extra | Details |
+|---|---|
+| Horror kit | Heartbeat (lub-dub), snare, hat, door creak, drip, church toll, chains, thunder, scream, growl, whisper and static. |
+| Unsettling harmony | Phrygian, Locrian, diminished and whole-tone scales; a diminished-chord arpeggio (ARP°); a WARBLE tone whose pitch drifts like an old tape. |
+| SFX Workshop | 12 horror starting sounds (Scream, Ghost, Heartbeat, Door Creak, Footstep, Jump Scare, Drone, Glitch, Growl, Drip, Door Slam, Whisper). |
+| Demo | "The Cellar", an original 4-bar loop in D Phrygian at 84 BPM. |
+| Look | Charred handheld, sickly-green, blood, bone and void LCD colours, a floating ghost, a flickering screen and drifting fog. |
+
+Tunes save separately (`.gravebits.json`) because the drum kit is different.
