@@ -169,7 +169,7 @@ select{background:#041414;border:2px solid var(--edge);border-radius:8px;padding
     <div class="field">
       <canvas id="pad" aria-label="Play field. Slide left and right for pitch, up and down for volume."></canvas>
       <span class="axis x">PITCH ▶</span><span class="axis y">VOLUME ▲</span>
-      <div class="hint" id="hint">TOUCH AND SLIDE TO PLAY</div>
+      <div class="hint" id="hint">TAP TO SWITCH ON</div>
     </div>
 
     <div class="transport">
@@ -245,7 +245,7 @@ select{background:#041414;border:2px solid var(--edge);border-radius:8px;padding
         <h3>A BIT OF HISTORY</h3>
         <p>The theremin (Leon Theremin, 1920) is played without touching it: one hand sets pitch, the other volume. It became the sound of 1950s science fiction. One famous 1956 space film went further and used no instruments at all. Its composers built circuits that made sounds as they overloaded and burned out, recorded them to tape, then echoed and reversed them. The TONALITY voice and CIRCUIT button are a nod to that idea.</p>
         <h3>NO SOUND?</h3>
-        <p>On iPhone, switch off silent mode (the side switch) and turn the LEVEL knob up.</p>
+        <p>Tap the play field once to switch the sound on, then turn your phone's volume and the LEVEL knob up. On iPhone it plays even with the silent switch on.</p>
       </div>
     </details>
 
@@ -405,7 +405,7 @@ const pad = $('pad');
 function padXY(e) { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
 pad.addEventListener('pointerdown', e => {
   e.preventDefault(); if (!ensureAudio()) return;
-  $('hint').classList.add('gone');
+  if (ctx.state === 'running') $('hint').classList.add('gone');
   const v = voiceFor(e.pointerId); if (!v) return;
   if (S.hold) touches.forEach((t, id) => { if (t.voice === v) touches.delete(id); });
   const t = { voice: v }; touches.set(e.pointerId, t);
@@ -688,10 +688,42 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// Called on every finger lift (see wakeAudio). Once the sound is really running, invite the player in.
+function onAudioAwake() {
+  const hEl = $('hint'); if (!ctx || hEl.dataset.ready) return;
+  const ready = () => { if (ctx.state === 'running' && !hEl.dataset.ready) { hEl.dataset.ready = 1; if (!hEl.classList.contains('gone')) hEl.textContent = 'TOUCH AND SLIDE TO PLAY'; } };
+  ready(); ctx.addEventListener('statechange', ready);
+}
+
 // ---------- start ----------
 window.addEventListener('resize', sizePad);
 document.addEventListener('visibilitychange', () => { if (document.hidden && !S.hold && !rec) silenceAll(); });
-['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => ensureAudio(), { once: true, passive: true }));
+// ---------- iPhone / iPad sound fixes ----------
+// 1. iOS mutes Web Audio when the ring/silent switch is on silent. Marking the
+//    page as media "playback" (and keeping a silent <audio> looping, which is
+//    what older iOS versions need) makes it play like a music app instead.
+// 2. iOS only lets a page start sound inside touchend/click, never on
+//    touch-down, so we wake the audio on every release until it is running.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let silentEl = null;
+function iosPlaybackMode() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!IS_IOS) return;
+  try {
+    if (!silentEl) {
+      const n = 4000, ab = new ArrayBuffer(44 + n), dv = new DataView(ab), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); str(36, 'data'); dv.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) dv.setUint8(44 + i, 128);   // 8-bit silence
+      silentEl = document.createElement('audio'); silentEl.setAttribute('playsinline', ''); silentEl.loop = true;
+      silentEl.src = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+    }
+    if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+function wakeAudio() { iosPlaybackMode(); ensureAudio(); if (typeof onAudioAwake === 'function') onAudioAwake(); }
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && typeof ctx !== 'undefined' && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
 renderVoices(); renderToggles(); renderKey(); renderTransport(); renderTakes(); sizePad();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBackdrop);
 dbOpen().then(dbLoad).then(() => { renderTakes(); renderTransport(); });
