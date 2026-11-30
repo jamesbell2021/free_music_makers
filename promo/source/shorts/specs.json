@@ -322,5 +322,25 @@
     ]
    ]
   }
+ },
+ "theremin": {
+  "color": "#e0934a",
+  "hook": {
+   "n": "SCI-FI GAME DEVS",
+   "h": "PLAY A|THEREMIN|ON YOUR PHONE",
+   "p": "1950s space sounds, free",
+   "dur": 1.8
+  },
+  "tool": {
+   "slug": "astro-theremin",
+   "n": "FREE TOOL",
+   "t": "ASTRO THEREMIN",
+   "s": "Slide your finger to play",
+   "dur": 10.5
+  },
+  "end": {
+   "h": "100% FREE",
+   "dur": 2.4
+  }
  }
 }

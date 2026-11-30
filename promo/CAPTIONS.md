@@ -100,3 +100,9 @@ Making a Christmas game? 🎄 Jingle Bits does 8-bit Jingle Bells, sleigh bells 
 #gamedev #christmas #christmasgame #indiedev #8bit #chiptune #jinglebells #godot #pixelart #retrogaming
 
 Cover tip: pick the first second (the big hook text) as the cover on each one.
+
+### TikTok 5 · Saturday 12 December, 7pm · `tiktok-5-astro-theremin.mp4`
+
+Play a theremin on your phone 🛸 Astro Theremin makes 1950s sci-fi sounds with one finger: eerie swoops, flying saucers, growling monsters. Record it and export the WAV for your game. Free, no install. Link in bio 🔗
+
+#gamedev #theremin #scifi #retrofuturism #indiedev #soundeffects #synth #godot #gamedevtips #spacemusic

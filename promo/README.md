@@ -24,3 +24,5 @@ cards are in `composer.html`.
 ## Follow-up shorts (15 s each)
 
 `tiktok-2-grave-bits.mp4`, `tiktok-3-bit-pocket-sfx.mp4`, `tiktok-4-jingle-bits.mp4`: a hook card, the tool in action, an end card. Made by `source/shorts/`: each short is described in `specs.json` (captions, hook text, timed button presses), `node make_short.js KEY` records it and renders its sounds, `python3 cut_short.py KEY` cuts and mixes it.
+
+`tiktok-5-astro-theremin.mp4` is made by `node make_theremin.js` then `python3 cut_short.py theremin`: a scripted finger plays the theremin with synthetic touch events, and the sound is taken from the theremin's own tape recorder.
