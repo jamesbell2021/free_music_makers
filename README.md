@@ -9,6 +9,7 @@ students and anyone building their own games.
 | Bit Pocket | `bit-pocket/` | Chiptune music for any game |
 | Jingle Bits | `jingle-bits/` | Christmas music and platformer sound effects |
 | Grave Bits | `grave-bits/` | Horror music and scary sound effects |
+| Astro Theremin | `astro-theremin/` | Eerie sci-fi tones, saucers and alien ambiences, played by touch |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -103,3 +104,24 @@ The horror edition, for creepy and scary games. **Play it:** https://jamesbell20
 | Look | Charred handheld, sickly-green, blood, bone and void LCD colours, a floating ghost, a flickering screen and drifting fog. |
 
 Tunes save separately (`.gravebits.json`) because the drum kit is different.
+
+---
+
+# Astro Theremin · Electronic Tone Generator (`astro-theremin/`)
+
+A touch theremin in the style of 1950s science-fiction films. **Play it:** https://jamesbell2021.github.io/free_music_makers/astro-theremin/
+
+| Feature | Details |
+|---|---|
+| Play field | Slide left and right for pitch (three octaves), up and down for volume. Two or three fingers play chords. |
+| Voices | THEREMIN (singing), SAUCER (whirring), TONALITY (ring-modulated bell clangs), MONSTER (low growl). |
+| Controls | WOBBLE (vibrato), GLIDE, ECHO (tape echo), SPACE (reverb), TONE, LEVEL. |
+| SNAP | Locks pitch to a key and scale, with a guide line for every note. Off gives true theremin swoops. |
+| HOLD | Keeps a note droning after you lift off. |
+| TILT | Play by tilting the phone: left and right for pitch, forward and back for volume. |
+| CIRCUIT | The machine improvises by itself, for instant alien ambience. |
+| Tape recorder | Records exactly what you hear (stereo, up to 2 minutes), trims silence, overdubs onto the last take, keeps the last 6 takes in the browser. |
+| WAV export | 16-bit stereo. **Loop-ready** blends the end into the start so ambiences loop with no click. |
+
+The help panel has recipes for game sounds (flying saucer, alien planet ambience,
+teleport, monster) and a short history of the theremin and 1950s electronic film scores.

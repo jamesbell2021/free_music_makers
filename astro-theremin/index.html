@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Astro Theremin: a free touch theremin in the style of 1950s science-fiction films. Play eerie electronic tones with your finger, record takes and export WAVs for your own games. From 3BL_Indie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Astro Theremin | Free Music Makers by 3BL_Indie">
+<meta property="og:description" content="A free touch theremin in the style of 1950s science-fiction films. Record eerie electronic tones and export WAVs for your own games.">
+<meta property="og:url" content="https://jamesbell2021.github.io/free_music_makers/astro-theremin/">
+<meta property="og:image" content="https://jamesbell2021.github.io/free_music_makers/astro-theremin/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jamesbell2021.github.io/free_music_makers/astro-theremin/share.jpg">
+<!--ARTIFACT-START-->
+<title>Astro Theremin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#061a1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Chakra+Petch:wght@400;600&display=swap">
+<style>
+/* Layout: phone-portrait first. One instrument console column (scope, play field,
+   controls); recorder and help panels follow, and sit beside it on wide screens.
+   Single committed look: a 1950s science-fiction lab console, so no light theme. */
+:root{
+  color-scheme:dark;
+  --bg:#041414;            /* deep space teal */
+  --panel:#0e2c2b;         /* console enamel */
+  --panel-hi:#17403d;
+  --edge:#020b0b;
+  --copper:#e0934a;        /* trim and legends */
+  --cream:#f3e6c4;         /* dial faces */
+  --phosphor:#7dffa0;      /* CRT green */
+  --alert:#ff4a3d;         /* record lamp */
+  --dim:#8fb8b0;
+  --font-display:"Righteous","Trebuchet MS",sans-serif;
+  --font-body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--cream)}
+body{margin:0;font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  -webkit-tap-highlight-color:transparent;
+  background:radial-gradient(1px 1px at 12% 18%,#cfe 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,#cfe 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 40%,#9fd 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#cfe 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 82%,#cfe 50%,transparent 51%),radial-gradient(120% 60% at 50% -10%,#0f4a44 0%,transparent 60%),var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,470px) minmax(0,1fr);align-items:start}}
+
+.console{width:100%;max-width:470px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px;
+  background:linear-gradient(180deg,var(--panel-hi),var(--panel) 35%);border:3px solid var(--edge);border-radius:26px 26px 18px 18px;
+  box-shadow:0 0 0 2px var(--copper),0 0 0 6px var(--edge),0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.plate{display:flex;align-items:center;gap:10px}
+.plate h1{margin:0;font-family:var(--font-display);font-size:22px;letter-spacing:2px;color:var(--copper);text-shadow:0 0 14px rgba(224,147,74,.45),2px 2px 0 #000}
+.plate small{display:block;font-size:10px;letter-spacing:3px;color:var(--dim)}
+.plate .sp{flex:1}
+.lamp{width:12px;height:12px;border-radius:50%;background:#3a1512;border:2px solid var(--edge);box-shadow:inset 0 1px 2px rgba(255,255,255,.2)}
+.lamp.on{background:var(--alert);box-shadow:0 0 12px var(--alert)}
+.mini{font-family:var(--font-display);font-size:11px;letter-spacing:1px;padding:7px 10px;border-radius:8px;border:2px solid var(--edge);background:var(--panel-hi);box-shadow:0 2px 0 var(--edge)}
+.mini:active{transform:translateY(2px);box-shadow:none}
+
+/* scope + indicator */
+.top{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
+.crt{width:118px;height:118px;border-radius:50%;background:#020a06;border:5px solid #1a1a16;box-shadow:0 0 0 2px var(--copper),inset 0 0 18px #000;overflow:hidden;position:relative}
+.crt canvas{width:100%;height:100%;display:block}
+.crt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.16),transparent 38%);pointer-events:none}
+.ind{background:var(--cream);color:#1c1a12;border-radius:10px;border:3px solid var(--edge);padding:8px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;box-shadow:inset 0 0 14px rgba(120,80,20,.35)}
+.ind .note{font-family:var(--font-display);font-size:34px;line-height:1;grid-row:span 2;min-width:74px}
+.ind .hz{font-size:13px;font-weight:600;letter-spacing:1px}
+.ind .lbl{font-size:9px;letter-spacing:2px;color:#6a5a36}
+.vu{grid-column:1/-1;display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:4px}
+.vu i{height:7px;border-radius:2px;background:#cdbf98}
+.vu i.on{background:#2b9a55}.vu i.on.hot{background:var(--alert)}
+
+/* play field */
+.field{position:relative;border-radius:16px;border:3px solid var(--edge);box-shadow:0 0 0 2px var(--copper),inset 0 0 30px rgba(0,0,0,.6);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad{display:block;width:100%;height:46vh;min-height:300px;max-height:460px;cursor:crosshair}
+.field .axis{position:absolute;font-size:9px;letter-spacing:2px;color:rgba(243,230,196,.75);pointer-events:none;text-shadow:0 1px 2px #000}
+.axis.x{bottom:5px;right:10px}.axis.y{top:30px;left:8px;writing-mode:vertical-rl}
+.hint{position:absolute;inset:auto 0 44% 0;text-align:center;font-family:var(--font-display);font-size:15px;letter-spacing:2px;color:var(--cream);text-shadow:0 0 12px #000,0 2px 0 #000;pointer-events:none;transition:opacity .4s}
+.hint.gone{opacity:0}
+
+.transport{display:grid;grid-template-columns:1.25fr .9fr 1fr 1fr;gap:6px}
+.btn{font-family:var(--font-display);font-size:12px;letter-spacing:1px;padding:11px 4px;min-height:44px;border-radius:10px;border:2px solid var(--edge);background:var(--panel-hi);box-shadow:0 3px 0 var(--edge);line-height:1.2}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.on{background:var(--copper);color:#1c1206}
+.btn.rec.on{background:var(--alert);color:#fff;box-shadow:0 3px 0 var(--edge),0 0 16px var(--alert)}
+.btn:disabled{opacity:.4}
+.timer{font-family:var(--font-display);font-size:16px;display:flex;align-items:center;justify-content:center;background:#020a06;color:var(--phosphor);border:2px solid var(--edge);border-radius:10px;font-variant-numeric:tabular-nums}
+
+.label{font-size:9px;letter-spacing:3px;color:var(--dim);display:flex;justify-content:space-between}
+.label b{color:var(--cream);font-weight:600}
+.voices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.toggles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.knobs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.knob{display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;touch-action:none;outline:none}
+.knob-cap{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3d3a34,#12110f 70%);border:2px solid var(--edge);
+  box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--edge),0 3px 0 5px rgba(0,0,0,.5);position:relative;cursor:ns-resize;margin:6px 0 4px}
+.knob-dial{position:absolute;inset:0;transform:rotate(var(--ka,-135deg))}
+.knob-dial i{position:absolute;left:50%;top:4px;width:4px;height:13px;margin-left:-2px;border-radius:2px;background:var(--copper)}
+.knob:focus-visible .knob-cap{outline:2px solid var(--copper);outline-offset:7px}
+.knob-lbl{font-size:8px;letter-spacing:1.5px;color:var(--dim)}
+.knob-val{font-size:10px;font-weight:600;min-height:12px}
+@media (max-width:380px){.knob-cap{width:38px;height:38px}.btn{font-size:11px}}
+
+/* side panels */
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:470px;width:100%;margin:0 auto}
+@media (min-width:900px){.side{max-width:none}}
+details.panel{background:#0a2221;border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 0 0 1px rgba(224,147,74,.35)}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px;font-family:var(--font-display);font-size:14px;letter-spacing:2px;color:var(--copper);display:flex;gap:10px;align-items:center}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::before{content:"▶";font-size:9px;transition:transform .15s}
+details.panel[open]>summary::before{transform:rotate(90deg)}
+details.panel>summary .tag{margin-left:auto;font-family:var(--font-body);font-size:10px;letter-spacing:2px;color:var(--dim)}
+.pbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.field2{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+.field2>span{font-size:9px;letter-spacing:2px;color:var(--dim)}
+select{background:#041414;border:2px solid var(--edge);border-radius:8px;padding:9px 10px;width:100%;font-size:15px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--copper);flex:none;margin-top:1px}
+.takes{display:flex;flex-direction:column;gap:6px}
+.take{display:flex;gap:6px;align-items:center;background:#041414;border:1px solid var(--edge);border-radius:9px;padding:6px 6px 6px 10px}
+.take .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.take .du{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.take .mini{padding:8px 9px}
+.note-p{font-size:13px;color:var(--dim);margin:0}
+.help h3{font-family:var(--font-display);font-size:12px;letter-spacing:2px;color:var(--copper);margin:6px 0 0;font-weight:normal}
+.help ul,.help ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.help p{margin:0}
+.promo{background:linear-gradient(135deg,#1b1206,#0b0705);border:2px solid #FF8C2B;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.promo .eyebrow{font-size:10px;letter-spacing:3px;color:#FF8C2B;margin:0}
+.promo h2{font-family:var(--font-display);font-size:16px;letter-spacing:1px;margin:0;color:#fff4e6}
+.promo p{margin:0;font-size:14px;color:#e8d6c2}
+.promo a{text-decoration:none;font-family:var(--font-display);font-size:11px;letter-spacing:1px;padding:10px 12px;border-radius:8px;border:2px solid #FF8C2B;color:#fff4e6}
+.promo a.solid{background:#FF8C2B;color:#1b1206}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);visibility:hidden;
+  background:#041414;border:2px solid var(--copper);padding:10px 14px;border-radius:10px;font-weight:600;font-size:13px;transition:transform .2s,visibility .2s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+.foot{font-size:12px;color:var(--dim);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<noscript><p>Astro Theremin needs JavaScript turned on.</p></noscript>
+<div class="wrap">
+  <main class="console" aria-label="Astro Theremin instrument">
+    <div class="plate">
+      <div><h1>ASTRO THEREMIN</h1><small>ELECTRONIC TONE GENERATOR</small></div>
+      <div class="sp"></div>
+      <span class="lamp" id="recLamp" title="Recording lamp"></span>
+      <button class="mini" id="helpBtn" title="How to play">?</button>
+    </div>
+
+    <div class="top">
+      <div class="crt"><canvas id="scope" width="236" height="236" aria-label="Oscilloscope"></canvas></div>
+      <div class="ind" aria-live="off">
+        <div class="note" id="noteOut">—</div>
+        <div class="lbl">FREQUENCY</div>
+        <div class="hz" id="hzOut">0 Hz</div>
+        <div class="vu" id="vu" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <canvas id="pad" aria-label="Play field. Slide left and right for pitch, up and down for volume."></canvas>
+      <span class="axis x">PITCH ▶</span><span class="axis y">VOLUME ▲</span>
+      <div class="hint" id="hint">TOUCH AND SLIDE TO PLAY</div>
+    </div>
+
+    <div class="transport">
+      <button class="btn rec" id="recBtn">● RECORD</button>
+      <div class="timer" id="timer">0:00.0</div>
+      <button class="btn" id="playBtn" disabled>▶ PLAY</button>
+      <button class="btn" id="wavBtn" disabled>⬇ WAV</button>
+    </div>
+
+    <div class="label">VOICE <b id="voiceName">THEREMIN</b></div>
+    <div class="voices" id="voices"></div>
+
+    <div class="knobs" id="knobs"></div>
+
+    <div class="toggles">
+      <button class="btn" id="snapBtn" title="Lock pitch to the notes of the scale">SNAP</button>
+      <button class="btn" id="holdBtn" title="Keep the note sounding when you lift your finger">HOLD</button>
+      <button class="btn" id="tiltBtn" title="Play by tilting your phone">TILT</button>
+      <button class="btn" id="autoBtn" title="Let the circuits improvise on their own">CIRCUIT</button>
+    </div>
+  </main>
+
+  <aside class="side">
+    <details class="panel" open id="pRec">
+      <summary>TAPE RECORDER<span class="tag" id="takeTag">NO TAKES</span></summary>
+      <div class="pbody">
+        <div class="takes" id="takes"></div>
+        <label class="chk"><input type="checkbox" id="optTrim" checked> Trim silence from the start and end of each take</label>
+        <label class="chk"><input type="checkbox" id="optOver"> Overdub: play the newest take while recording, to layer sounds</label>
+        <label class="chk"><input type="checkbox" id="optLoop"> Loop-ready WAV: blend the end into the start, so ambiences loop with no click</label>
+        <p class="note-p">Takes are stereo WAVs up to 2 minutes long. The last 6 are kept in this browser. Echo and reverb tails are recorded too.</p>
+      </div>
+    </details>
+
+    <details class="panel" id="pKey">
+      <summary>KEY &amp; RANGE<span class="tag" id="keyTag">C MINOR</span></summary>
+      <div class="pbody">
+        <div class="row">
+          <label class="field2"><span>ROOT</span><select id="rootSel"></select></label>
+          <label class="field2"><span>SCALE</span><select id="scaleSel"></select></label>
+          <label class="field2"><span>RANGE</span><select id="rangeSel"><option value="0">Low</option><option value="1">Middle</option><option value="2">High</option></select></label>
+        </div>
+        <p class="note-p">With SNAP on, the play field shows a line for every note in the scale and your finger locks to them. GLIDE sets how smoothly it slides between notes.</p>
+      </div>
+    </details>
+
+    <details class="panel help" id="pHelp">
+      <summary>HOW TO PLAY</summary>
+      <div class="pbody">
+        <h3>THE BASICS</h3>
+        <ol>
+          <li>Touch the play field. Slide <b>left and right</b> for pitch, <b>up and down</b> for volume.</li>
+          <li>Use two or three fingers for chords and eerie harmonies.</li>
+          <li>Pick a <b>VOICE</b>: THEREMIN sings, SAUCER whirrs, TONALITY clangs like a strange bell, MONSTER growls.</li>
+          <li>Turn <b>SNAP</b> on to stay in tune, or leave it off for true theremin swoops.</li>
+          <li>Press <b>● RECORD</b>, play, press it again, then <b>⬇ WAV</b>.</li>
+        </ol>
+        <h3>EXTRA CONTROLS</h3>
+        <ul>
+          <li><b>HOLD</b> keeps a note droning after you lift off. Good for backgrounds.</li>
+          <li><b>TILT</b> plays by tilting your phone: left and right for pitch, forward and back for volume.</li>
+          <li><b>CIRCUIT</b> lets the machine improvise on its own. Record it for instant alien ambience, or play along.</li>
+          <li><b>WOBBLE</b> is vibrato, <b>ECHO</b> is a tape echo, <b>SPACE</b> is a big reverb, <b>TONE</b> makes it darker or brighter.</li>
+        </ul>
+        <h3>SOUNDS FOR YOUR GAME</h3>
+        <ul>
+          <li><b>Flying saucer:</b> SAUCER voice, HOLD on, slide slowly. Tick Loop-ready before exporting.</li>
+          <li><b>Alien planet ambience:</b> CIRCUIT on, lots of ECHO and SPACE, record 20 seconds, Loop-ready on.</li>
+          <li><b>Teleport or ray:</b> THEREMIN voice, GLIDE low, one fast swipe upward.</li>
+          <li><b>Monster nearby:</b> MONSTER voice, Low range, slow slides near the bottom left.</li>
+          <li><b>Layering:</b> tick Overdub and record again on top of your last take.</li>
+        </ul>
+        <h3>A BIT OF HISTORY</h3>
+        <p>The theremin (Leon Theremin, 1920) is played without touching it: one hand sets pitch, the other volume. It became the sound of 1950s science fiction. One famous 1956 space film went further and used no instruments at all. Its composers built circuits that made sounds as they overloaded and burned out, recorded them to tape, then echoed and reversed them. The TONALITY voice and CIRCUIT button are a nod to that idea.</p>
+        <h3>NO SOUND?</h3>
+        <p>On iPhone, switch off silent mode (the side switch) and turn the LEVEL knob up.</p>
+      </div>
+    </details>
+
+    <section class="promo" aria-label="Made by 3BL_Indie">
+      <p class="eyebrow">MADE BY 3BL_INDIE</p>
+      <h2>LIKE THIS? PLAY OUR GAMES</h2>
+      <p>We're a dad and twin sons making games in County Down. Our first big game, <b>Forged in Formation</b>, is coming to Steam, and there are three more free music makers where this came from.</p>
+      <div class="row">
+        <a class="solid" href="https://jamesbell2021.github.io/gamesdevni-site/#wishlist" target="_blank" rel="noopener">WISHLIST ON STEAM</a>
+        <a href="https://jamesbell2021.github.io/free_music_makers/" target="_blank" rel="noopener">MORE MUSIC MAKERS</a>
+      </div>
+    </section>
+    <p class="foot">An original touch theremin for game sound lessons. Your takes stay in this browser.</p>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ASTRO THEREMIN: a touch theremin with a tape recorder.
+   Signal path:
+     voices (osc + ring modulator) -> tone filter -> dry / tape echo / reverb
+       -> compressor -> master -> speakers
+                                \-> recorder tap (captures exactly what you hear)
+   Recording captures the live master output as 16-bit stereo, so echo and
+   reverb tails, overdubs and the self-playing circuit are all in the WAV.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SCALES = [['MINOR',[0,2,3,5,7,8,10]],['MAJOR',[0,2,4,5,7,9,11]],['PENTATONIC',[0,3,5,7,10]],['WHOLE TONE',[0,2,4,6,8,10]],
+  ['SPOOKY',[0,1,3,6,7,8,11]],['CHROMATIC',[0,1,2,3,4,5,6,7,8,9,10,11]]];
+const RANGES = [36, 48, 60], SPAN = 36;   // three octaves across the field
+// Voices. ring: how the ring modulator's carrier is tuned (a ratio of the
+// played pitch gives clangy bell tones; a fixed Hz gives a whirr or growl).
+const VOICES = [
+  { name:'THEREMIN', wave:[0,1,.34,.13,.06,.03], oct:0,  mix:0,   vibHz:5.6, vibC:28 },
+  { name:'SAUCER',   wave:[0,1,.05],             oct:0,  mix:.75, hz:13,    vibHz:9,  vibC:55 },
+  { name:'TONALITY', wave:[0,1,0,.11,0,.04],     oct:0,  mix:.85, ratio:1.414, vibHz:4, vibC:14 },
+  { name:'MONSTER',  wave:'sawtooth',            oct:-2, mix:.8,  hz:38,    vibHz:3,  vibC:70 },
+];
+const LS = 'astrotheremin.settings';
+function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const DEF = { voice:0, vib:.6, glide:.3, echo:.35, space:.35, tone:.8, level:.8, root:0, scale:0, range:1, snap:false, hold:false };
+const S = Object.assign({}, DEF, (() => { const s = lsGet(LS) || {}; const o = {};
+  for (const k in DEF) if (typeof s[k] === typeof DEF[k] && (typeof s[k] !== 'number' || isFinite(s[k]))) o[k] = s[k];
+  o.voice = clamp(o.voice | 0, 0, 3); o.scale = clamp(o.scale | 0, 0, SCALES.length - 1); o.root = clamp(o.root | 0, 0, 11); o.range = clamp(o.range ?? 1, 0, 2) | 0; return o; })());
+const save = () => lsSet(LS, S);
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+// ---------- pitch mapping ----------
+const scaleNotes = () => { const iv = SCALES[S.scale][1], base = RANGES[S.range], out = [];
+  for (let n = base; n <= base + SPAN; n++) if (iv.includes(((n - S.root) % 12 + 12) % 12)) out.push(n); return out; };
+function xToMidi(x) {
+  const m = RANGES[S.range] + clamp(x, 0, 1) * SPAN;
+  if (!S.snap) return m;
+  let best = m, d = 99; for (const n of scaleNotes()) { const dd = Math.abs(n - m); if (dd < d) { d = dd; best = n; } } return best;
+}
+const yToLevel = y => { const v = clamp(1 - y, 0, 1); return v * v; };   // squared: finer control when quiet
+
+// ---------- audio ----------
+let ctx = null, A = null;
+class Voice {
+  constructor(a) {
+    const c = a.ctx; this.a = a;
+    this.osc = c.createOscillator(); this.car = c.createOscillator();
+    this.rm = c.createGain(); this.rm.gain.value = 0;       // ring mod: carrier drives this gain
+    this.dry = c.createGain(); this.wet = c.createGain(); this.amp = c.createGain(); this.amp.gain.value = 0;
+    this.vib = c.createGain(); a.lfo.connect(this.vib).connect(this.osc.detune);
+    this.car.connect(this.rm.gain);
+    this.osc.connect(this.dry).connect(this.amp); this.osc.connect(this.rm).connect(this.wet).connect(this.amp);
+    this.amp.connect(a.bus); this.osc.start(); this.car.start();
+    this.midi = 60; this.level = 0; this.setVoice(VOICES[S.voice]);
+  }
+  setVoice(v, ratio) {
+    this.v = v; this.ratio = ratio;
+    if (typeof v.wave === 'string') this.osc.type = v.wave;
+    else this.osc.setPeriodicWave(this.a.ctx.createPeriodicWave(new Float32Array(v.wave.length), Float32Array.from(v.wave)));
+    const t = this.a.ctx.currentTime;
+    this.dry.gain.setTargetAtTime(1 - v.mix, t, .02); this.wet.gain.setTargetAtTime(v.mix * 1.5, t, .02);
+    this.vib.gain.setTargetAtTime(v.vibC * S.vib * 1.6, t, .05);
+    this.setPitch(this.midi, true);
+  }
+  setPitch(midi, jump) {
+    this.midi = midi; const v = this.v, f = mtof(midi + 12 * v.oct), t = this.a.ctx.currentTime;
+    const tc = jump ? .004 : .004 + S.glide * S.glide * .35;
+    this.osc.frequency.setTargetAtTime(f, t, tc);
+    this.car.frequency.setTargetAtTime(v.hz || f * (this.ratio || v.ratio || 1), t, tc);
+  }
+  setLevel(l, slow) { this.level = l; this.amp.gain.setTargetAtTime(l * .3, this.a.ctx.currentTime, slow ? .12 : .025); }
+}
+function buildAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast('This browser has no Web Audio'); return null; }
+  const c = new AC({ latencyHint: 'interactive' }), a = { ctx: c };
+  a.bus = c.createGain();
+  a.lfo = c.createOscillator(); a.lfo.frequency.value = VOICES[S.voice].vibHz; a.lfo.start();
+  a.tone = c.createBiquadFilter(); a.tone.type = 'lowpass'; a.tone.Q.value = .8;
+  a.comp = c.createDynamicsCompressor(); a.comp.threshold.value = -12; a.comp.ratio.value = 5; a.comp.attack.value = .004; a.comp.release.value = .2;
+  a.master = c.createGain(); a.analyser = c.createAnalyser(); a.analyser.fftSize = 2048;
+  // tape echo: a delay feeding back through a low-pass, so repeats get darker
+  a.echoSend = c.createGain(); a.delay = c.createDelay(1.5); a.delay.delayTime.value = .36;
+  a.fbTone = c.createBiquadFilter(); a.fbTone.type = 'lowpass'; a.fbTone.frequency.value = 2400; a.fb = c.createGain();
+  // reverb: a convolver with a generated impulse (decaying stereo noise)
+  a.revSend = c.createGain(); a.rev = c.createConvolver();
+  const len = Math.floor(c.sampleRate * 3.2), imp = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = imp.getChannelData(ch); let lp = 0;
+    for (let i = 0; i < len; i++) { const n = Math.random() * 2 - 1; lp += (n - lp) * .35; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
+  a.rev.buffer = imp;
+  a.takeBus = c.createGain();
+  a.bus.connect(a.tone); a.tone.connect(a.comp);
+  a.tone.connect(a.echoSend).connect(a.delay); a.delay.connect(a.fbTone).connect(a.fb).connect(a.delay); a.delay.connect(a.comp);
+  a.tone.connect(a.revSend).connect(a.rev).connect(a.comp);
+  a.comp.connect(a.master); a.takeBus.connect(a.master);
+  a.master.connect(a.analyser); a.analyser.connect(c.destination);
+  // recorder tap. ScriptProcessor is old but works everywhere, including iOS.
+  a.tap = c.createScriptProcessor(4096, 2, 2); const mute = c.createGain(); mute.gain.value = 0;
+  a.master.connect(a.tap); a.tap.connect(mute).connect(c.destination);
+  a.tap.onaudioprocess = onTap;
+  a.voices = [0, 1, 2].map(() => new Voice(a));
+  a.auto = new Voice(a); a.auto.setVoice(VOICES[2], 1.7);
+  return a;
+}
+function applyFx() {
+  if (!A) return; const t = ctx.currentTime;
+  A.tone.frequency.setTargetAtTime(300 * Math.pow(40, S.tone), t, .05);
+  A.echoSend.gain.setTargetAtTime(S.echo * .9, t, .05); A.fb.gain.setTargetAtTime(.2 + S.echo * .55, t, .05);
+  A.revSend.gain.setTargetAtTime(S.space * 1.1, t, .05);
+  A.master.gain.setTargetAtTime(S.level, t, .05);
+  A.lfo.frequency.setTargetAtTime(VOICES[S.voice].vibHz, t, .05);
+  A.voices.forEach(v => v.vib.gain.setTargetAtTime(v.v.vibC * S.vib * 1.6, t, .05));
+}
+function ensureAudio() {
+  if (!A) { A = buildAudio(); if (!A) return false; ctx = A.ctx; applyFx(); }
+  if (ctx.state === 'suspended') ctx.resume();
+  return true;
+}
+
+// ---------- playing ----------
+const touches = new Map();   // pointerId -> { x, y, voice }
+let display = { midi: null, level: 0 };
+function voiceFor(id) {
+  if (S.hold) return A.voices[0];
+  const used = new Set([...touches.values()].map(t => t.voice));
+  return A.voices.find(v => !used.has(v)) || null;
+}
+function playAt(t, x, y, jump) {
+  t.x = clamp(x, 0, 1); t.y = clamp(y, 0, 1);
+  const m = xToMidi(t.x); t.voice.setPitch(m, jump); t.voice.setLevel(yToLevel(t.y));
+  display = { midi: m + 12 * t.voice.v.oct, level: yToLevel(t.y) };
+}
+const pad = $('pad');
+function padXY(e) { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!ensureAudio()) return;
+  $('hint').classList.add('gone');
+  const v = voiceFor(e.pointerId); if (!v) return;
+  if (S.hold) touches.forEach((t, id) => { if (t.voice === v) touches.delete(id); });
+  const t = { voice: v }; touches.set(e.pointerId, t);
+  try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+  const [x, y] = padXY(e); playAt(t, x, y, v.level < .01);
+});
+pad.addEventListener('pointermove', e => { const t = touches.get(e.pointerId); if (!t || t.latched) return; const [x, y] = padXY(e); playAt(t, x, y, false); });
+function lift(e) {
+  const t = touches.get(e.pointerId); if (!t) return;
+  if (S.hold) { t.latched = true; return; }           // keep droning
+  t.voice.setLevel(0, true); touches.delete(e.pointerId);
+  if (!touches.size) display.level = 0;
+}
+pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
+pad.addEventListener('contextmenu', e => e.preventDefault());
+function silenceAll() { if (!A) return; A.voices.forEach(v => v.setLevel(0, true)); touches.clear(); display.level = 0; }
+
+// Tilt: play hands-free, like waving at a real theremin.
+let tiltOn = false;
+function onTilt(e) {
+  if (!tiltOn || e.gamma == null || !A) return;
+  let t = touches.get('tilt'); if (!t) { t = { voice: A.voices[0] }; touches.set('tilt', t); }
+  playAt(t, (e.gamma + 40) / 80, 1 - (e.beta - 5) / 60, false);
+}
+async function toggleTilt() {
+  if (tiltOn) { tiltOn = false; touches.delete('tilt'); if (A) A.voices[0].setLevel(0, true); renderToggles(); return; }
+  if (!ensureAudio()) return;
+  try {
+    const D = window.DeviceOrientationEvent;
+    if (!D) throw new Error('none');
+    if (typeof D.requestPermission === 'function' && (await D.requestPermission()) !== 'granted') throw new Error('denied');
+    window.addEventListener('deviceorientation', onTilt); tiltOn = true; $('hint').classList.add('gone');
+    toast('Tilt left and right for pitch, forward and back for volume');
+    setTimeout(() => { if (tiltOn && !touches.has('tilt')) { tiltOn = false; renderToggles(); toast('No tilt sensor found on this device'); } }, 1500);
+  } catch (err) { toast('Tilt is not available here. Try it on a phone.'); }
+  renderToggles();
+}
+
+// CIRCUIT: the machine improvises, in the spirit of self-running 1950s tone circuits.
+let autoOn = false, autoT = 0;
+function autoStep() {
+  if (!autoOn || !A) return;
+  const v = A.auto, r = Math.random(), base = RANGES[S.range];
+  const pick = () => { const m = base + Math.random() * SPAN; if (!S.snap) return m; const n = scaleNotes(); return n[Math.floor(Math.random() * n.length)]; };
+  let next = 250 + Math.random() * 900;
+  if (r < .2) v.setLevel(0, true);
+  else if (r < .4) { // a burst of quick blips
+    const n = 4 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < n; i++) setTimeout(() => { if (!autoOn) return; v.setPitch(pick(), true); v.setLevel(i === n - 1 ? 0 : .25 + Math.random() * .3); }, i * 70);
+    next = n * 70 + 300;
+  } else {
+    if (Math.random() < .3) v.setVoice(VOICES[2], 1.2 + Math.random() * 1.6);   // retune the ring modulator
+    const m = pick(), t = ctx.currentTime, glide = .05 + Math.random() * .6;
+    v.midi = m; v.osc.frequency.setTargetAtTime(mtof(m), t, glide); v.car.frequency.setTargetAtTime(mtof(m) * (v.ratio || 1.414), t, glide);
+    v.setLevel(.15 + Math.random() * .4, true);
+  }
+  autoT = setTimeout(autoStep, next);
+}
+function toggleAuto() {
+  if (!ensureAudio()) return;
+  autoOn = !autoOn; clearTimeout(autoT);
+  if (autoOn) autoStep(); else A.auto.setLevel(0, true);
+  renderToggles();
+}
+
+// ---------- tape recorder ----------
+const MAX_SEC = 120, MAX_TAKES = 6;
+let rec = null, takes = [], playing = null, takeSeq = 1;
+function onTap(e) {
+  if (!rec) return;
+  const L = e.inputBuffer.getChannelData(0), R = e.inputBuffer.getChannelData(1), n = L.length, out = new Int16Array(n * 2);
+  for (let i = 0; i < n; i++) { out[i * 2] = clamp(L[i], -1, 1) * 32767; out[i * 2 + 1] = clamp(R[i], -1, 1) * 32767; }
+  rec.chunks.push(out); rec.frames += n;
+  if (rec.frames / ctx.sampleRate >= MAX_SEC) setTimeout(stopRec, 0);
+}
+function startRec() {
+  if (!ensureAudio()) return;
+  stopPlay();
+  rec = { chunks: [], frames: 0 };
+  if ($('optOver').checked && takes[0]) playTake(takes[0]);
+  renderTransport();
+}
+function stopRec() {
+  if (!rec) return;
+  const r = rec; rec = null; stopPlay();
+  let data = new Int16Array(r.frames * 2), o = 0; for (const c of r.chunks) { data.set(c, o); o += c.length; }
+  if ($('optTrim').checked) data = trimSilence(data, ctx.sampleRate);
+  if (data.length < ctx.sampleRate * .1 * 2) { toast('Nothing recorded. Press RECORD, then play.'); renderTransport(); return; }
+  const take = { id: Date.now(), name: 'TAKE ' + takeSeq++, sr: ctx.sampleRate, data };
+  takes.unshift(take); while (takes.length > MAX_TAKES) dbDelete(takes.pop().id);
+  dbPut(take); renderTakes(); renderTransport(); toast(take.name + ' recorded');
+}
+function trimSilence(d, sr) {
+  const th = 90, n = d.length / 2; let a = 0, b = n - 1;
+  while (a < n && Math.abs(d[a * 2]) < th && Math.abs(d[a * 2 + 1]) < th) a++;
+  while (b > a && Math.abs(d[b * 2]) < th && Math.abs(d[b * 2 + 1]) < th) b--;
+  a = Math.max(0, a - Math.floor(sr * .02)); b = Math.min(n - 1, b + Math.floor(sr * .08));
+  return a >= b ? new Int16Array(0) : d.slice(a * 2, (b + 1) * 2);
+}
+function playTake(take) {
+  if (!ensureAudio()) return;
+  stopPlay();
+  const n = take.data.length / 2, buf = ctx.createBuffer(2, n, take.sr), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  for (let i = 0; i < n; i++) { L[i] = take.data[i * 2] / 32768; R[i] = take.data[i * 2 + 1] / 32768; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(A.takeBus); src.start();
+  playing = { src, id: take.id }; src.onended = () => { if (playing && playing.src === src) { playing = null; renderTakes(); renderTransport(); } };
+  renderTakes(); renderTransport();
+}
+function stopPlay() { if (playing) { try { playing.src.onended = null; playing.src.stop(); } catch (e) {} playing = null; renderTakes(); renderTransport(); } }
+function encodeWav(take, loopReady) {
+  let d = take.data; const sr = take.sr;
+  if (loopReady) { // crossfade the last half-second into the first, then drop it
+    const n = d.length / 2, x = Math.min(Math.floor(sr * .5), Math.floor(n / 4));
+    if (x > 16) { const out = d.slice(0, (n - x) * 2);
+      for (let i = 0; i < x; i++) { const t = i / x; for (let c = 0; c < 2; c++) out[i * 2 + c] = d[i * 2 + c] * t + d[(n - x + i) * 2 + c] * (1 - t); }
+      d = out; }
+  }
+  const ab = new ArrayBuffer(44 + d.length * 2), dv = new DataView(ab), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+  dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+  str(36, 'data'); dv.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) dv.setInt16(44 + i * 2, d[i], true);
+  return new Blob([ab], { type: 'audio/wav' });
+}
+function exportTake(take) {
+  const loop = $('optLoop').checked;
+  offerFile(`astro-theremin-${take.name.toLowerCase().replace(/\s+/g, '-')}${loop ? '-loop' : ''}.wav`, encodeWav(take, loop));
+}
+// takes survive a page reload in IndexedDB (guarded: private windows can block it)
+let db = null;
+function dbOpen() { return new Promise(res => { try { const r = indexedDB.open('astro-theremin', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); }
+function dbPut(t) { try { db && db.transaction('takes', 'readwrite').objectStore('takes').put({ id: t.id, name: t.name, sr: t.sr, data: t.data.buffer }); } catch (e) {} }
+function dbDelete(id) { try { db && db.transaction('takes', 'readwrite').objectStore('takes').delete(id); } catch (e) {} }
+function dbLoad() { return new Promise(res => { if (!db) return res(); try { const r = db.transaction('takes').objectStore('takes').getAll();
+  r.onsuccess = () => { takes = (r.result || []).filter(t => t && t.data && t.sr > 0).map(t => ({ id: t.id, name: String(t.name || 'TAKE').slice(0, 20), sr: t.sr, data: new Int16Array(t.data) }))
+    .sort((a, b) => b.id - a.id).slice(0, MAX_TAKES); takeSeq = takes.reduce((m, t) => Math.max(m, (parseInt(t.name.replace(/\D/g, '')) || 0) + 1), 1); res(); };
+  r.onerror = () => res(); } catch (e) { res(); } }); }
+
+// ---------- file saving (plain download, or the claude.ai downloads capability) ----------
+let downloadsCap = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloadsCap = d; }, () => {}); } catch (e) {}
+async function offerFile(name, blob) {
+  if (downloadsCap) {   // that sandbox refuses .wav, so wrap it in a .zip
+    try { await downloadsCap.save({ filename: name.replace(/\.wav$/i, '.zip'), data: await zipOne(name, blob) }); toast('Saved'); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Download cancelled' : 'Downloads are blocked here. Use the web page version.'); }
+    return;
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Downloaded ' + name);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function zipOne(name, blob) {
+  const data = new Uint8Array(await blob.arrayBuffer()), nm = new TextEncoder().encode(name);
+  let crc = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) crc = CRC[(crc ^ data[i]) & 255] ^ (crc >>> 8); crc = (crc ^ 0xFFFFFFFF) >>> 0;
+  const lh = new DataView(new ArrayBuffer(30)), cd = new DataView(new ArrayBuffer(46)), ed = new DataView(new ArrayBuffer(22));
+  lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+  cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(14, 33, true); cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, nm.length, true);
+  ed.setUint32(0, 0x06054b50, true); ed.setUint16(8, 1, true); ed.setUint16(10, 1, true); ed.setUint32(12, 46 + nm.length, true); ed.setUint32(16, 30 + nm.length + data.length, true);
+  return new Blob([lh, nm, data, cd, nm, ed], { type: 'application/zip' });
+}
+
+// ---------- controls ----------
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const voiceBtns = VOICES.map((v, i) => { const b = h('button', 'btn', v.name);
+  b.addEventListener('click', () => { S.voice = i; save(); if (ensureAudio()) { A.voices.forEach(x => x.setVoice(v)); applyFx(); } renderVoices(); });
+  $('voices').append(b); return b; });
+function renderVoices() { voiceBtns.forEach((b, i) => b.classList.toggle('on', i === S.voice)); $('voiceName').textContent = VOICES[S.voice].name; }
+const KNOBS = [['vib','WOBBLE'],['glide','GLIDE'],['echo','ECHO'],['space','SPACE'],['tone','TONE'],['level','LEVEL']];
+const knobEls = KNOBS.map(([k, label]) => {
+  const el = h('div', 'knob'); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', label);
+  const cap = h('div', 'knob-cap'), dial = h('div', 'knob-dial'); dial.append(h('i')); cap.append(dial);
+  const val = h('div', 'knob-val'); el.append(cap, h('div', 'knob-lbl', label), val);
+  const set = v => { S[k] = clamp(v, 0, 1); save(); applyFx(); upd(); };
+  const upd = () => { cap.style.setProperty('--ka', (-135 + 270 * S[k]) + 'deg'); val.textContent = Math.round(S[k] * 10); el.setAttribute('aria-valuenow', Math.round(S[k] * 10)); };
+  let sy = 0, sv = 0, drag = false;
+  cap.addEventListener('pointerdown', e => { cap.setPointerCapture(e.pointerId); drag = true; sy = e.clientY; sv = S[k]; e.preventDefault(); });
+  cap.addEventListener('pointermove', e => { if (drag) set(sv + (sy - e.clientY) / 150); });
+  const end = () => { drag = false; }; cap.addEventListener('pointerup', end); cap.addEventListener('pointercancel', end);
+  cap.addEventListener('dblclick', () => set(DEF[k]));
+  el.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(S[k] + .05); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(S[k] - .05); e.preventDefault(); } });
+  $('knobs').append(el); upd(); return upd;
+});
+function renderToggles() {
+  $('snapBtn').classList.toggle('on', S.snap); $('holdBtn').classList.toggle('on', S.hold);
+  $('tiltBtn').classList.toggle('on', tiltOn); $('autoBtn').classList.toggle('on', autoOn);
+}
+$('snapBtn').addEventListener('click', () => { S.snap = !S.snap; save(); renderToggles(); drawBackdrop(); });
+$('holdBtn').addEventListener('click', () => { S.hold = !S.hold; save(); if (!S.hold) silenceAll(); renderToggles(); });
+$('tiltBtn').addEventListener('click', toggleTilt);
+$('autoBtn').addEventListener('click', toggleAuto);
+NOTE_NAMES.forEach((n, i) => $('rootSel').append(new Option(n, i)));
+SCALES.forEach(([n], i) => $('scaleSel').append(new Option(n, i)));
+function renderKey() { $('rootSel').value = S.root; $('scaleSel').value = S.scale; $('rangeSel').value = S.range; $('keyTag').textContent = NOTE_NAMES[S.root] + ' ' + SCALES[S.scale][0]; }
+for (const [id, k] of [['rootSel', 'root'], ['scaleSel', 'scale'], ['rangeSel', 'range']])
+  $(id).addEventListener('change', e => { S[k] = +e.target.value; save(); renderKey(); drawBackdrop(); });
+$('recBtn').addEventListener('click', () => rec ? stopRec() : startRec());
+$('playBtn').addEventListener('click', () => playing ? stopPlay() : takes[0] && playTake(takes[0]));
+$('wavBtn').addEventListener('click', () => takes[0] && exportTake(takes[0]));
+$('helpBtn').addEventListener('click', () => { const d = $('pHelp'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+function renderTransport() {
+  $('recBtn').classList.toggle('on', !!rec); $('recBtn').textContent = rec ? '■ STOP' : '● RECORD'; $('recLamp').classList.toggle('on', !!rec);
+  $('playBtn').disabled = $('wavBtn').disabled = !takes.length || !!rec;
+  $('playBtn').textContent = playing ? '■ STOP' : '▶ PLAY';
+}
+function fmt(sec) { const m = Math.floor(sec / 60), s = sec - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function renderTakes() {
+  const host = $('takes'); host.textContent = '';
+  $('takeTag').textContent = takes.length ? takes.length + (takes.length === 1 ? ' TAKE' : ' TAKES') : 'NO TAKES';
+  if (!takes.length) { host.append(h('p', 'note-p', 'No takes yet. Press ● RECORD, play something, then press it again.')); return; }
+  takes.forEach(t => {
+    const row = h('div', 'take'), on = playing && playing.id === t.id;
+    const p = h('button', 'mini', on ? '■' : '▶'), w = h('button', 'mini', 'WAV'), x = h('button', 'mini', '✕');
+    p.setAttribute('aria-label', (on ? 'Stop ' : 'Play ') + t.name); w.setAttribute('aria-label', 'Export ' + t.name + ' as WAV'); x.setAttribute('aria-label', 'Delete ' + t.name);
+    p.addEventListener('click', () => on ? stopPlay() : playTake(t));
+    w.addEventListener('click', () => exportTake(t));
+    x.addEventListener('click', () => { if (x.dataset.arm) { if (on) stopPlay(); takes = takes.filter(k => k !== t); dbDelete(t.id); renderTakes(); renderTransport(); } else { x.dataset.arm = 1; x.textContent = 'SURE?'; setTimeout(() => { delete x.dataset.arm; x.textContent = '✕'; }, 2200); } });
+    row.append(h('span', 'nm', t.name), h('span', 'du', fmt(t.data.length / 2 / t.sr)), p, w, x); host.append(row);
+  });
+}
+
+// ---------- drawing ----------
+const pc = pad.getContext('2d'), backdrop = document.createElement('canvas');
+let PW = 0, PH = 0, DPR = 1; const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random() * .6, Math.random()]);
+function sizePad() {
+  const r = pad.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  PW = Math.max(1, Math.round(r.width)); PH = Math.max(1, Math.round(r.height));
+  pad.width = PW * DPR; pad.height = PH * DPR; backdrop.width = pad.width; backdrop.height = pad.height; drawBackdrop();
+}
+// The alien landscape is painted once into an offscreen canvas, then blitted each frame.
+function drawBackdrop() {
+  if (!PW) return; const g = backdrop.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, PH); sky.addColorStop(0, '#03120f'); sky.addColorStop(.55, '#0c4a3a'); sky.addColorStop(.8, '#3a8f5a'); sky.addColorStop(1, '#b8c45a');
+  g.fillStyle = sky; g.fillRect(0, 0, PW, PH);
+  for (const [x, y, b] of stars) { g.fillStyle = `rgba(230,255,240,${.3 + b * .6})`; g.fillRect(x * PW, y * PH, b > .8 ? 2 : 1, b > .8 ? 2 : 1); }
+  const moon = (x, y, r, c) => { const m = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); m.addColorStop(0, c); m.addColorStop(1, 'rgba(20,60,50,.9)'); g.fillStyle = m; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  moon(PW * .78, PH * .2, PW * .07, '#f3e6c4'); moon(PW * .62, PH * .3, PW * .035, '#e0934a');
+  g.fillStyle = '#062019'; g.beginPath(); g.moveTo(0, PH);   // jagged rock horizon
+  const pts = [[0,.86],[.06,.8],[.11,.84],[.17,.7],[.22,.79],[.3,.83],[.38,.74],[.43,.8],[.52,.85],[.6,.78],[.66,.66],[.71,.77],[.8,.84],[.88,.76],[.94,.82],[1,.78]];
+  for (const [x, y] of pts) g.lineTo(x * PW, y * PH); g.lineTo(PW, PH); g.fill();
+  // pitch guide lines: every scale note when SNAP is on, otherwise every octave
+  const base = RANGES[S.range]; g.font = '600 10px "Chakra Petch",sans-serif'; g.textAlign = 'center';
+  const lines = S.snap ? scaleNotes() : [0, 12, 24, 36].map(o => base + o);
+  for (const n of lines) { const x = (n - base) / SPAN * PW, root = ((n - S.root) % 12 + 12) % 12 === 0;
+    g.fillStyle = root || !S.snap ? 'rgba(243,230,196,.55)' : 'rgba(243,230,196,.2)'; g.fillRect(Math.round(x), 0, 1, PH);
+    if (root || !S.snap) { g.fillStyle = 'rgba(243,230,196,.85)'; g.fillText(NOTE_NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1), clamp(x, 12, PW - 12), 14); } }
+}
+const scope = $('scope'), sc = scope.getContext('2d'), wave = new Float32Array(2048);
+const vuEls = Array.from({ length: 14 }, () => { const i = h('i'); $('vu').append(i); return i; });
+let lastNote = '';
+function frame(now) {
+  // play field
+  pc.setTransform(1, 0, 0, 1, 0, 0); pc.drawImage(backdrop, 0, 0); pc.setTransform(DPR, 0, 0, DPR, 0, 0);
+  touches.forEach(t => {
+    if (t.x == null) return; const x = t.x * PW, y = t.y * PH, lv = yToLevel(t.y), r = 14 + lv * 22;
+    pc.strokeStyle = 'rgba(125,255,160,.35)'; pc.lineWidth = 1; pc.beginPath(); pc.moveTo(x, 0); pc.lineTo(x, PH); pc.moveTo(0, y); pc.lineTo(PW, y); pc.stroke();
+    for (let k = 0; k < 3; k++) { const rr = r + ((now / 14 + k * 22) % 66); pc.strokeStyle = `rgba(125,255,160,${.5 * (1 - (rr - r) / 66)})`; pc.lineWidth = 2; pc.beginPath(); pc.arc(x, y, rr, 0, 7); pc.stroke(); }
+    const orb = pc.createRadialGradient(x, y, 0, x, y, r); orb.addColorStop(0, '#fff'); orb.addColorStop(.4, 'rgba(125,255,160,.9)'); orb.addColorStop(1, 'rgba(125,255,160,0)');
+    pc.fillStyle = orb; pc.beginPath(); pc.arc(x, y, r, 0, 7); pc.fill();
+  });
+  // round CRT scope with phosphor persistence
+  sc.fillStyle = 'rgba(2,12,7,.3)'; sc.fillRect(0, 0, 236, 236);
+  sc.strokeStyle = 'rgba(125,255,160,.14)'; sc.lineWidth = 1; sc.beginPath(); sc.moveTo(0, 118); sc.lineTo(236, 118); sc.moveTo(118, 0); sc.lineTo(118, 236); sc.stroke();
+  let peak = 0;
+  if (A) {
+    A.analyser.getFloatTimeDomainData(wave);
+    let s = 0; for (let i = 1; i < 1000; i++) if (wave[i - 1] < 0 && wave[i] >= 0) { s = i; break; }   // trigger on a rising edge so the trace holds still
+    sc.strokeStyle = '#7dffa0'; sc.lineWidth = 2.5; sc.shadowColor = '#7dffa0'; sc.shadowBlur = 8; sc.beginPath();
+    for (let i = 0; i < 236; i++) { const v = wave[s + i * 4] || 0; peak = Math.max(peak, Math.abs(v)); const y = 118 - v * 150; i ? sc.lineTo(i, y) : sc.moveTo(i, y); }
+    sc.stroke(); sc.shadowBlur = 0;
+  } else { sc.strokeStyle = '#7dffa0'; sc.lineWidth = 2; sc.beginPath(); sc.moveTo(0, 118); sc.lineTo(236, 118); sc.stroke(); }
+  const lit = Math.round(clamp(peak * 1.6, 0, 1) * 14); vuEls.forEach((e, i) => { e.className = i < lit ? (i > 10 ? 'on hot' : 'on') : ''; });
+  // indicator
+  const sounding = display.midi != null && display.level > .002;
+  const txt = sounding ? NOTE_NAMES[((Math.round(display.midi) % 12) + 12) % 12] + (Math.floor(Math.round(display.midi) / 12) - 1) : '—';
+  if (txt !== lastNote) { lastNote = txt; $('noteOut').textContent = txt; }
+  $('hzOut').textContent = sounding ? mtof(display.midi).toFixed(1) + ' Hz' : '0 Hz';
+  $('timer').textContent = fmt(rec && ctx ? rec.frames / ctx.sampleRate : 0);
+  requestAnimationFrame(frame);
+}
+
+// ---------- start ----------
+window.addEventListener('resize', sizePad);
+document.addEventListener('visibilitychange', () => { if (document.hidden && !S.hold && !rec) silenceAll(); });
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => ensureAudio(), { once: true, passive: true }));
+renderVoices(); renderToggles(); renderKey(); renderTransport(); renderTakes(); sizePad();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawBackdrop);
+dbOpen().then(dbLoad).then(() => { renderTakes(); renderTransport(); });
+requestAnimationFrame(frame);
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
