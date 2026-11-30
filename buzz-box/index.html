@@ -162,7 +162,7 @@ details.panel>summary .tag{margin-left:auto;font-family:var(--font-body);font-si
     <div class="deck">
       <div class="window">
         <canvas id="reels" width="560" height="152" aria-label="Tape reels"></canvas>
-        <span class="lamp" id="recLamp"></span><span class="timer" id="timer">0:00.0</span><span class="mode" id="tapeMode">NORMAL</span>
+        <span class="lamp" id="recLamp"></span><span class="timer" id="timer">0:00.0</span><span class="mode" id="tapeMode">TAP TO SWITCH ON</span>
       </div>
       <div class="grille" aria-hidden="true"></div>
     </div>
@@ -248,7 +248,7 @@ details.panel>summary .tag{margin-left:auto;font-family:var(--font-body);font-si
           <li><b>Dream sequence:</b> anything with lots of ECHO, exported BACKWARDS.</li>
         </ul>
         <h3>NO SOUND?</h3>
-        <p>Tap any button once to switch the sound on, then turn your phone's volume and the LEVEL knob up. On iPhone it plays even with the silent switch on.</p>
+        <p>Tap anywhere once: the tape window changes from TAP TO SWITCH ON to NORMAL when the sound is running. Then turn your phone's volume and the LEVEL knob up. On iPhone it plays even with the silent switch on.</p>
       </div>
     </details>
 
@@ -328,33 +328,33 @@ function buildAudio() {
   a.tap = c.createScriptProcessor(4096, 2, 2); const mute = c.createGain(); mute.gain.value = 0; a.master.connect(a.tap); a.tap.connect(mute).connect(c.destination); a.tap.onaudioprocess = onTap;
   // pen keyboard voice (one note at a time, like the real thing)
   a.osc = c.createOscillator(); a.osc2 = c.createOscillator(); a.duetG = c.createGain(); a.duetG.gain.value = 0;
-  a.pre = c.createGain(); a.shaper = c.createWaveShaper(); a.wah = c.createBiquadFilter(); a.wah.type = 'lowpass'; a.wah.Q.value = 5; a.amp = c.createGain(); a.amp.gain.value = 0;
+  a.pre = c.createGain(); a.shaper = c.createWaveShaper(); a.wah = c.createBiquadFilter(); a.wah.type = 'lowpass'; a.wah.Q.value = 3; a.wah.frequency.value = 3000; a.amp = c.createGain(); a.amp.gain.value = 0;
   a.osc.connect(a.pre); a.osc2.connect(a.duetG).connect(a.pre); a.pre.connect(a.shaper).connect(a.wah).connect(a.amp).connect(a.inst);
   a.lfo = c.createOscillator(); a.lfo.frequency.value = 6.2; a.vibG = c.createGain(); a.vibG.gain.value = 0; a.lfo.connect(a.vibG);
   a.bub = c.createOscillator(); a.bub.frequency.value = 27; a.bub.type = 'square'; a.bubG = c.createGain(); a.bubG.gain.value = 0; a.bub.connect(a.bubG);
   for (const o of [a.osc, a.osc2]) { a.vibG.connect(o.detune); a.bubG.connect(o.detune); }
   // Magic Paper voice
-  a.dosc = c.createOscillator(); a.dosc.type = 'triangle'; a.damp = c.createGain(); a.damp.gain.value = 0; a.dosc.connect(a.damp).connect(a.inst);
+  a.dosc = c.createOscillator(); a.dosc.type = 'square'; a.damp = c.createGain(); a.damp.gain.value = 0; a.dosc.connect(a.damp).connect(a.inst);
   [a.osc, a.osc2, a.lfo, a.bub, a.dosc].forEach(o => o.start());
   const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; a.noise = nb;
-  const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 7) * .7; } a.fuzzCurve = curve;
+  const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 7) * .7; } a.fuzzCurve = curve; a.cleanCurve = new Float32Array([-1, 0, 1]);
   return a;
 }
 function applyAll() {
   if (!A) return; const t = ctx.currentTime, v = VOICES[S.voice];
   if (typeof v.wave === 'string') { A.osc.type = v.wave; A.osc2.type = v.wave; }
   else { const w = ctx.createPeriodicWave(new Float32Array(v.wave.length), Float32Array.from(v.wave)); A.osc.setPeriodicWave(w); A.osc2.setPeriodicWave(w); }
-  A.shaper.curve = v.fuzz ? A.fuzzCurve : null; A.pre.gain.setTargetAtTime(v.level, t, .02);
+  try { A.shaper.curve = v.fuzz ? A.fuzzCurve : A.cleanCurve; } catch (e) {} A.pre.gain.setTargetAtTime(v.level, t, .02);
   A.bubG.gain.setTargetAtTime(v.bubble || 0, t, .02);
   A.vibG.gain.setTargetAtTime(S.vib ? 32 : 0, t, .03); A.duetG.gain.setTargetAtTime(S.duet ? .75 : 0, t, .02);
-  A.tone.frequency.setTargetAtTime(500 * Math.pow(24, S.tone), t, .05);
+  A.tone.frequency.setTargetAtTime(1200 * Math.pow(10, S.tone), t, .05);
   A.echoSend.gain.setTargetAtTime(S.echo * .9, t, .05); A.fb.gain.setTargetAtTime(.15 + S.echo * .55, t, .05);
   A.delay.delayTime.setTargetAtTime(60 / bpm() * .75, t, .1);            // dotted-eighth echo, in time with the rhythm box
   A.master.gain.setTargetAtTime(S.level, t, .05);
 }
 function ensureAudio() {
   if (!A) { A = buildAudio(); if (!A) return false; ctx = A.ctx; applyAll(); }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
   return true;
 }
 
@@ -379,7 +379,9 @@ function penPlay(e, first) {
     A.osc.frequency.setValueAtTime(f, t); A.osc2.frequency.setValueAtTime(f * 1.4983, t);   // a fifth above for DUET
     if (navigator.vibrate && !first) navigator.vibrate(4);
   }
-  A.wah.frequency.setTargetAtTime(350 * Math.pow(22, 1 - y), t, .02);    // finger higher on the key = brighter
+  // Wah follows the note: bottom of the key keeps the first few harmonics, top opens right up.
+  // (A fixed dark setting left low notes with only bass, which phone speakers cannot reproduce.)
+  A.wah.frequency.setTargetAtTime(clamp(mtof(penNote + octShift()) * (3 + 13 * (1 - y)), 1100, 12000), t, .02);
   A.amp.gain.setTargetAtTime(1, t, .004);
 }
 function penUp() { if (penNote != null) keyEls.get(penNote).classList.remove('lit'); penNote = null; penId = null; if (A) A.amp.gain.setTargetAtTime(0, ctx.currentTime, .02); }
@@ -440,7 +442,7 @@ function schedule() {
       const v = doodle[col], g = A.damp.gain;
       if (v == null) { g.setTargetAtTime(0, nextT, .012); lastDoodleNote = null; }
       else { const n = doodleNote(v); A.dosc.frequency.setValueAtTime(mtof(n), nextT);
-        if (n !== lastDoodleNote) { g.setValueAtTime(.0001, nextT); g.linearRampToValueAtTime(.34, nextT + .008); g.setTargetAtTime(.2, nextT + .02, .08); }   // re-pluck only when the note changes
+        if (n !== lastDoodleNote) { g.setValueAtTime(.0001, nextT); g.linearRampToValueAtTime(.2, nextT + .008); g.setTargetAtTime(.11, nextT + .02, .08); }   // re-pluck only when the note changes
         lastDoodleNote = n; }
     } else if (lastDoodleNote != null) { A.damp.gain.setTargetAtTime(0, nextT, .012); lastDoodleNote = null; }
     visQ.push({ t: nextT, col }); nextT += sd; step++;
@@ -544,7 +546,7 @@ function renderSwitches() {
   $('doodleBtn').classList.toggle('on', doodleOn); $('doodleBtn').textContent = doodleOn ? '■ STOP DOODLE' : '▶ PLAY DOODLE';
   document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === S.speed)); $('revBtn').classList.toggle('on', S.rev);
   const nm = (S.speed === .5 ? 'SLUG' : S.speed === 2 ? 'CHIPMUNK' : 'NORMAL') + (S.rev ? ' + BACKWARDS' : S.speed === 1 ? ' SPEED' : '');
-  $('trickName').textContent = nm; $('tapeMode').textContent = nm.replace(' SPEED', '');
+  $('trickName').textContent = nm; $('tapeMode').textContent = (typeof soundOn !== 'undefined' && soundOn) ? nm.replace(' SPEED', '') : 'TAP TO SWITCH ON';
 }
 $('vibBtn').addEventListener('click', () => { S.vib = !S.vib; save(); ensureAudio(); applyAll(); renderSwitches(); });
 $('duetBtn').addEventListener('click', () => { S.duet = !S.duet; save(); ensureAudio(); applyAll(); renderSwitches(); });
@@ -632,7 +634,11 @@ function iosPlaybackMode() {
     if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); }
   } catch (e) {}
 }
-function wakeAudio() { iosPlaybackMode(); ensureAudio(); }
+let soundOn = false;
+function wakeAudio() {
+  iosPlaybackMode(); ensureAudio();
+  if (!soundOn && ctx) { const ok = () => { if (ctx.state === 'running' && !soundOn) { soundOn = true; renderSwitches(); } }; ok(); ctx.addEventListener('statechange', ok); }
+}
 ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { penUp(); } else if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
 
