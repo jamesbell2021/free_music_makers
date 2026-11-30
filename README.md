@@ -10,6 +10,7 @@ students and anyone building their own games.
 | Jingle Bits | `jingle-bits/` | Christmas music and platformer sound effects |
 | Grave Bits | `grave-bits/` | Horror music and scary sound effects |
 | Astro Theremin | `astro-theremin/` | Eerie sci-fi tones, saucers and alien ambiences, played by touch |
+| Buzz Box | `buzz-box/` | A 1970s pen organ: buzzy tunes, drawn melodies and warped-tape sounds |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -125,3 +126,21 @@ A touch theremin in the style of 1950s science-fiction films. **Play it:** https
 
 The help panel has recipes for game sounds (flying saucer, alien planet ambience,
 teleport, monster) and a short history of the theremin and 1950s electronic film scores.
+
+---
+
+# Buzz Box · Pocket Pen Organ (`buzz-box/`)
+
+A 1970s-style pocket organ played with your finger as the pen. **Play it:** https://jamesbell2021.github.io/free_music_makers/buzz-box/
+
+| Feature | Details |
+|---|---|
+| Pen keyboard | A chrome strip of 20 keys (naturals below, sharps above), one note at a time. Slide along it; slide up a key for wah. Three octaves on the OCTAVE knob. |
+| Voices | BUZZ (square), REED (nasal pulse), FUZZ (distorted saw), ALIEN (bubbling pitch). VIBRATO and DUET (adds a fifth) switches. |
+| Magic Paper | Draw a line on squared paper and it loops as a two-bar tune: height is pitch, left to right is time, gaps are rests. Always in key (A minor pentatonic). SURPRISE draws one for you. |
+| Rhythm box | ROCK, DISCO, BOSSA and WALTZ at 70 to 180 BPM, in time with Magic Paper and the echo. |
+| Tape recorder | Records exactly what you hear (stereo, up to 2 minutes), trims silence, overdubs, keeps the last 6 tapes in the browser. |
+| Tape tricks | SLUG (half speed, an octave down), CHIPMUNK (double speed) and BACKWARDS, on playback and baked into the exported WAV. |
+| WAV export | 16-bit stereo, with an optional loop-ready crossfade. |
+
+It is an original design in the spirit of 1970s stylus organs, not a copy of any product.

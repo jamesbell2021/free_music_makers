@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Buzz Box: a free 1970s-style pocket pen organ. Play the chrome keyboard with your finger, draw tunes on Magic Paper, add a cheesy rhythm box, then record, warp the tape and export WAVs for your own games. From 3BL_Indie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Buzz Box | Free Music Makers by 3BL_Indie">
+<meta property="og:description" content="A free 1970s-style pocket pen organ. Play it with your finger, draw tunes, warp the tape and export WAVs for your own games.">
+<meta property="og:url" content="https://jamesbell2021.github.io/free_music_makers/buzz-box/">
+<meta property="og:image" content="https://jamesbell2021.github.io/free_music_makers/buzz-box/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jamesbell2021.github.io/free_music_makers/buzz-box/share.jpg">
+<!--ARTIFACT-START-->
+<title>Buzz Box</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2a1608">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Chakra+Petch:wght@400;600&display=swap">
+<style>
+/* Layout: phone-portrait first. One pocket-organ column (tape deck, Magic Paper,
+   chrome keyboard, switches); tape and help panels follow, beside it on wide screens.
+   Single committed look: a 1970s wood-and-cream transistor gadget, so no light theme. */
+:root{
+  color-scheme:dark;
+  --bg:#1c0f06;            /* dark teak room */
+  --wood:#6b3a17;          /* cabinet sides */
+  --wood-dk:#3d1f0b;
+  --cream:#f1e4c6;         /* moulded plastic face */
+  --cream-dk:#d9c79f;
+  --orange:#e8622a;        /* the 70s accent */
+  --brown:#3a2010;         /* printed legends */
+  --chrome:#c9ced2;
+  --lamp:#ff3b2f;
+  --paper:#fbf4df;
+  --ink:#1e3a8a;           /* biro blue */
+  --dim:#c9a878;
+  --edge:#170b03;
+  --font-display:"Bowlby One","Arial Black",sans-serif;
+  --font-body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--cream)}
+body{margin:0;font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  -webkit-tap-highlight-color:transparent;
+  background:radial-gradient(120% 60% at 50% -10%,#5a2f12 0%,transparent 60%),
+    repeating-linear-gradient(92deg,rgba(255,200,140,.03) 0 3px,transparent 3px 9px),var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,470px) minmax(0,1fr);align-items:start}}
+
+/* cabinet: wood cheeks left and right, cream face in the middle */
+.box{width:100%;max-width:470px;margin:0 auto;padding:0 12px;border-radius:20px;border:3px solid var(--edge);
+  background:repeating-linear-gradient(88deg,rgba(0,0,0,.14) 0 2px,transparent 2px 7px),linear-gradient(90deg,var(--wood-dk),var(--wood) 6%,var(--wood) 94%,var(--wood-dk));
+  box-shadow:0 18px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,220,170,.25)}
+.face{background:linear-gradient(180deg,var(--cream),var(--cream-dk));color:var(--brown);padding:12px 10px 14px;display:flex;flex-direction:column;gap:10px;
+  border-left:2px solid var(--edge);border-right:2px solid var(--edge);box-shadow:inset 0 0 20px rgba(120,80,30,.25)}
+.plate{display:flex;align-items:center;gap:10px}
+.plate h1{margin:0;font-family:var(--font-display);font-size:26px;letter-spacing:1px;color:var(--orange);text-shadow:2px 2px 0 var(--brown);line-height:1}
+.plate small{display:block;font-size:9px;letter-spacing:3px;font-weight:600;margin-top:4px}
+.plate .sp{flex:1}
+.mini{font-family:var(--font-body);font-weight:600;font-size:11px;letter-spacing:1px;padding:7px 10px;border-radius:8px;border:2px solid var(--edge);background:var(--brown);color:var(--cream);box-shadow:0 2px 0 var(--edge)}
+.mini:active{transform:translateY(2px);box-shadow:none}
+
+/* tape deck window */
+.deck{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.window{background:#1a120c;border:3px solid var(--edge);border-radius:10px;position:relative;overflow:hidden;min-height:76px;box-shadow:inset 0 0 14px #000}
+.window canvas{display:block;width:100%;height:76px}
+.window .lamp{position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:#4a1612}
+.window .lamp.on{background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
+.window .timer{position:absolute;left:8px;bottom:5px;font-weight:600;font-size:12px;color:#ffd9a0;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.window .mode{position:absolute;right:8px;bottom:5px;font-size:9px;letter-spacing:2px;color:#ffb070;font-weight:600}
+.grille{width:76px;border-radius:10px;border:3px solid var(--edge);background:radial-gradient(circle,#120a05 1.6px,transparent 2px) 0 0/8px 8px,#6b3a17}
+.transport{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+.btn{font-family:var(--font-body);font-weight:600;font-size:12px;letter-spacing:1px;padding:11px 4px;min-height:44px;border-radius:9px;border:2px solid var(--edge);background:var(--brown);color:var(--cream);box-shadow:0 3px 0 var(--edge);line-height:1.2}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.on{background:var(--orange);color:#1c0f06}
+.btn.rec.on{background:var(--lamp);color:#fff;box-shadow:0 3px 0 var(--edge),0 0 14px var(--lamp)}
+.btn:disabled{opacity:.4}
+.tricks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.label{font-size:9px;letter-spacing:3px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.label b{color:var(--orange)}
+
+/* Magic Paper */
+.paper{position:relative;border:3px solid var(--edge);border-radius:8px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--paper)}
+#doodle{display:block;width:100%;height:150px;cursor:crosshair}
+.paper .tip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:15px;color:rgba(30,58,138,.35);pointer-events:none;letter-spacing:1px;text-align:center}
+.paper .tip.gone{display:none}
+.prow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+
+/* chrome keyboard */
+.keys{position:relative;height:150px;border:3px solid var(--edge);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  background:linear-gradient(180deg,#f4f6f7 0%,#aeb4b9 18%,#e6e9eb 45%,#9aa1a7 80%,#cfd4d8 100%)}
+.k{position:absolute;bottom:0;height:58%;border-left:2px solid #5d646a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:600;font-size:11px;color:#30363b}
+.k.sh{bottom:auto;top:0;height:42%;border:2px solid #5d646a;border-top:0;border-radius:0 0 7px 7px;background:linear-gradient(180deg,#8a9197,#c4c9cd);align-items:center;padding:0;font-size:9px}
+.k.lit{background:var(--orange);color:#1c0f06}
+.keys .rail{position:absolute;left:0;right:0;top:42%;height:2px;background:#5d646a}
+
+.voices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.switches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.rhythm{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.rhythm .btn{font-size:10px;padding:10px 2px}
+.knobs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.knob{display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;touch-action:none;outline:none}
+.knob-cap{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7f7f7,#8d949a 70%);border:2px solid var(--edge);box-shadow:0 3px 0 rgba(0,0,0,.45);position:relative;cursor:ns-resize;margin:2px 0}
+.knob-dial{position:absolute;inset:0;transform:rotate(var(--ka,-135deg))}
+.knob-dial i{position:absolute;left:50%;top:4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--orange)}
+.knob:focus-visible .knob-cap{outline:3px solid var(--orange);outline-offset:4px}
+.knob-lbl{font-size:8px;letter-spacing:1.5px;font-weight:600}
+.knob-val{font-size:10px;font-weight:600;min-height:12px;color:var(--orange)}
+@media (max-width:380px){.knob-cap{width:40px;height:40px}.plate h1{font-size:22px}}
+
+/* side panels */
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:470px;width:100%;margin:0 auto}
+@media (min-width:900px){.side{max-width:none}}
+details.panel{background:#2a1608;border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 0 0 1px rgba(232,98,42,.35)}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px;font-family:var(--font-display);font-size:14px;letter-spacing:1px;color:var(--orange);display:flex;gap:10px;align-items:center}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::before{content:"▶";font-size:9px;transition:transform .15s}
+details.panel[open]>summary::before{transform:rotate(90deg)}
+details.panel>summary .tag{margin-left:auto;font-family:var(--font-body);font-size:10px;letter-spacing:2px;color:var(--dim)}
+.pbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--orange);flex:none;margin-top:1px}
+.takes{display:flex;flex-direction:column;gap:6px}
+.take{display:flex;gap:6px;align-items:center;background:#1c0f06;border:1px solid var(--edge);border-radius:9px;padding:6px 6px 6px 10px}
+.take .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.take .du{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.take .mini{padding:8px 9px;background:#4a2c17}
+.note-p{font-size:13px;color:var(--dim);margin:0}
+.help h3{font-family:var(--font-display);font-size:12px;letter-spacing:1px;color:var(--orange);margin:6px 0 0;font-weight:normal}
+.help ul,.help ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.help p{margin:0}
+.promo{background:linear-gradient(135deg,#1b1206,#0b0705);border:2px solid #FF8C2B;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.promo .eyebrow{font-size:10px;letter-spacing:3px;color:#FF8C2B;margin:0}
+.promo h2{font-family:var(--font-display);font-size:16px;margin:0;color:#fff4e6;font-weight:normal}
+.promo p{margin:0;font-size:14px;color:#e8d6c2}
+.promo .row{display:flex;gap:8px;flex-wrap:wrap}
+.promo a{text-decoration:none;font-weight:600;font-size:11px;letter-spacing:1px;padding:10px 12px;border-radius:8px;border:2px solid #FF8C2B;color:#fff4e6}
+.promo a.solid{background:#FF8C2B;color:#1b1206}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);visibility:hidden;
+  background:#1c0f06;border:2px solid var(--orange);padding:10px 14px;border-radius:10px;font-weight:600;font-size:13px;transition:transform .2s,visibility .2s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+.foot{font-size:12px;color:var(--dim);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<noscript><p>Buzz Box needs JavaScript turned on.</p></noscript>
+<div class="wrap">
+  <main class="box" aria-label="Buzz Box pocket pen organ"><div class="face">
+    <div class="plate">
+      <div><h1>BUZZ BOX</h1><small>POCKET PEN ORGAN · SOLID STATE</small></div>
+      <div class="sp"></div>
+      <button class="mini" id="helpBtn" title="How to play">?</button>
+    </div>
+
+    <div class="deck">
+      <div class="window">
+        <canvas id="reels" width="560" height="152" aria-label="Tape reels"></canvas>
+        <span class="lamp" id="recLamp"></span><span class="timer" id="timer">0:00.0</span><span class="mode" id="tapeMode">NORMAL</span>
+      </div>
+      <div class="grille" aria-hidden="true"></div>
+    </div>
+    <div class="transport">
+      <button class="btn rec" id="recBtn">● RECORD</button>
+      <button class="btn" id="playBtn" disabled>▶ PLAY</button>
+      <button class="btn" id="wavBtn" disabled>⬇ WAV</button>
+    </div>
+    <div class="label">TAPE TRICKS <b id="trickName">NORMAL SPEED</b></div>
+    <div class="tricks">
+      <button class="btn" data-speed="0.5" title="Half speed: low and slow">SLUG</button>
+      <button class="btn" data-speed="1" title="Normal speed">NORMAL</button>
+      <button class="btn" data-speed="2" title="Double speed: high and fast">CHIPMUNK</button>
+      <button class="btn" id="revBtn" title="Play the tape backwards">BACKWARDS</button>
+    </div>
+
+    <div class="label">MAGIC PAPER <b>DRAW A TUNE</b></div>
+    <div class="paper">
+      <canvas id="doodle" aria-label="Magic Paper. Draw a line and it plays as a tune: higher on the paper is a higher note."></canvas>
+      <div class="tip" id="tip">SCRIBBLE HERE ✎</div>
+    </div>
+    <div class="prow">
+      <button class="btn" id="doodleBtn">▶ PLAY DOODLE</button>
+      <button class="btn" id="scribbleBtn" title="Draw a random doodle for me">SURPRISE</button>
+      <button class="btn" id="clearBtn">RUB OUT</button>
+    </div>
+
+    <div class="label">PEN KEYBOARD <b>SLIDE UP FOR WAH</b></div>
+    <div class="keys" id="keys" aria-label="Chrome keyboard. Touch and slide to play."><div class="rail"></div></div>
+
+    <div class="voices" id="voices"></div>
+    <div class="switches">
+      <button class="btn" id="vibBtn" title="Wobble the pitch">VIBRATO</button>
+      <button class="btn" id="duetBtn" title="Add a second note a fifth above">DUET</button>
+    </div>
+
+    <div class="label">RHYTHM BOX <b id="rhyName">OFF</b></div>
+    <div class="rhythm" id="rhythm"></div>
+
+    <div class="knobs" id="knobs"></div>
+  </div></main>
+
+  <aside class="side">
+    <details class="panel" open id="pTape">
+      <summary>TAPE BOX<span class="tag" id="takeTag">NO TAPES</span></summary>
+      <div class="pbody">
+        <div class="takes" id="takes"></div>
+        <label class="chk"><input type="checkbox" id="optTrim" checked> Trim silence from the start and end of each tape</label>
+        <label class="chk"><input type="checkbox" id="optOver"> Overdub: play the newest tape while recording, to layer parts</label>
+        <label class="chk"><input type="checkbox" id="optLoop"> Loop-ready WAV: blend the end into the start so it loops with no click</label>
+        <p class="note-p">Tapes are stereo, up to 2 minutes, and the last 6 are kept in this browser. Tape tricks (SLUG, CHIPMUNK, BACKWARDS) apply when you play a tape and when you export it.</p>
+      </div>
+    </details>
+
+    <details class="panel help" id="pHelp">
+      <summary>HOW TO PLAY</summary>
+      <div class="pbody">
+        <h3>THE BASICS</h3>
+        <ol>
+          <li>Your finger is the pen. Touch the chrome <b>keyboard</b> and slide along it. One note at a time, just like the 1970s pocket organs.</li>
+          <li>Slide your finger <b>up</b> a key to open the tone (wah), down to close it.</li>
+          <li>Pick a voice: <b>BUZZ</b>, <b>REED</b>, <b>FUZZ</b> or <b>ALIEN</b>. Flick on <b>VIBRATO</b> or <b>DUET</b>.</li>
+          <li>Press <b>● RECORD</b>, play, press it again, then <b>⬇ WAV</b>.</li>
+        </ol>
+        <h3>MAGIC PAPER</h3>
+        <ul>
+          <li>Draw a line on the paper. Higher is a higher note; left to right is time.</li>
+          <li>Press <b>▶ PLAY DOODLE</b> and it loops as a tune, always in key. Play the keyboard over the top.</li>
+          <li>Gaps in your line are rests. <b>SURPRISE</b> scribbles one for you. <b>RUB OUT</b> clears it.</li>
+        </ul>
+        <h3>TAPE TRICKS</h3>
+        <ul>
+          <li><b>SLUG</b> plays your tape at half speed: an octave lower and twice as long. Great for monsters and doom.</li>
+          <li><b>CHIPMUNK</b> is double speed: squeaky and frantic.</li>
+          <li><b>BACKWARDS</b> reverses it. Record a note with ECHO, flip it, and you get a spooky swell.</li>
+          <li>The WAV you export has the trick baked in.</li>
+        </ul>
+        <h3>SOUNDS FOR YOUR GAME</h3>
+        <ul>
+          <li><b>Title tune:</b> ROCK or DISCO rhythm, draw a doodle, noodle on top, record 8 bars.</li>
+          <li><b>Boss intro:</b> FUZZ voice, three low notes, then export with SLUG.</li>
+          <li><b>Magic pickup:</b> REED voice, quick slide up the keys, export with CHIPMUNK.</li>
+          <li><b>Dream sequence:</b> anything with lots of ECHO, exported BACKWARDS.</li>
+        </ul>
+        <h3>NO SOUND?</h3>
+        <p>Tap any button once to switch the sound on, then turn your phone's volume and the LEVEL knob up. On iPhone it plays even with the silent switch on.</p>
+      </div>
+    </details>
+
+    <section class="promo" aria-label="Made by 3BL_Indie">
+      <p class="eyebrow">MADE BY 3BL_INDIE</p>
+      <h2>LIKE THIS? PLAY OUR GAMES</h2>
+      <p>We're a dad and twin sons making games in County Down. Our first big game, <b>Forged in Formation</b>, is coming to Steam, and there are more free music makers where this came from.</p>
+      <div class="row">
+        <a class="solid" href="https://jamesbell2021.github.io/gamesdevni-site/#wishlist" target="_blank" rel="noopener">WISHLIST ON STEAM</a>
+        <a href="https://jamesbell2021.github.io/free_music_makers/" target="_blank" rel="noopener">MORE MUSIC MAKERS</a>
+      </div>
+    </section>
+    <p class="foot">An original pocket pen organ for game sound lessons. Your tapes stay in this browser.</p>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   BUZZ BOX: a pocket pen organ with Magic Paper and a tape recorder.
+   Signal path:
+     pen keyboard voice (osc + duet osc -> fuzz -> wah -> gate) \
+     Magic Paper voice                                           +-> tone -> dry / echo -> compressor -> master
+     rhythm box drums ------------------------------------------/                              |-> speakers
+     tape playback ------------------------------------------------------------------------>  \-> recorder tap
+   One look-ahead clock drives both the rhythm box and Magic Paper, so they stay in time.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+let toastT = 0;
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2400); }
+
+const VOICES = [
+  { name:'BUZZ',  wave:'square',   level:.5 },
+  { name:'REED',  wave:[0,1,.71,.33,0,.2,.24,.14,0,.11,.14], level:.55 },   // a narrow pulse: nasal, like a reed organ
+  { name:'FUZZ',  wave:'sawtooth', level:.32, fuzz:true },
+  { name:'ALIEN', wave:'square',   level:.5, bubble:260 },                  // fast pitch bubbling
+];
+const RHYTHMS = [
+  { name:'OFF' },
+  { name:'ROCK',  len:16, k:[0,8,10], s:[4,12], h:[0,2,4,6,8,10,12,14] },
+  { name:'DISCO', len:16, k:[0,4,8,12], s:[4,12], h:[2,6,10,14], r:[] },
+  { name:'BOSSA', len:16, k:[0,6,8,14], r:[0,3,6,10,12], h:[0,2,4,6,8,10,12,14] },
+  { name:'WALTZ', len:12, k:[0], r:[4,8], h:[0,2,4,6,8,10] },
+];
+const COLS = 32;                                   // Magic Paper: 32 sixteenth-notes = 2 bars
+const PENTA = [0,3,5,7,10];                        // A minor pentatonic: any doodle sounds good
+const DOODLE_NOTES = Array.from({ length: 13 }, (_, i) => 57 + Math.floor(i / 5) * 12 + PENTA[i % 5]);   // A3 .. up 2.5 octaves
+const LS = 'buzzbox.settings', LSD = 'buzzbox.doodle';
+const DEF = { voice:0, vib:false, duet:false, rhythm:0, octave:.5, tone:.75, echo:.25, tempo:.45, level:.8, speed:1, rev:false };
+const S = Object.assign({}, DEF, (() => { const s = lsGet(LS) || {}, o = {}; for (const k in DEF) if (typeof s[k] === typeof DEF[k] && (typeof s[k] !== 'number' || isFinite(s[k]))) o[k] = s[k];
+  if (o.voice != null) o.voice = clamp(o.voice | 0, 0, 3); if (o.rhythm != null) o.rhythm = clamp(o.rhythm | 0, 0, 4); if (![.5, 1, 2].includes(o.speed)) delete o.speed; return o; })());
+S.rhythm = 0;   // never start drumming by itself on load: sound needs a tap first
+const save = () => lsSet(LS, S);
+let doodle = (() => { const d = lsGet(LSD); return Array.isArray(d) && d.length === COLS ? d.map(v => (typeof v === 'number' && v >= 0 && v <= 1) ? v : null) : Array(COLS).fill(null); })();
+const bpm = () => Math.round(70 + S.tempo * 110);
+const octShift = () => [-12, 0, 12][clamp(Math.round(S.octave * 2), 0, 2)];
+
+// ---------- audio ----------
+let ctx = null, A = null;
+function buildAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast('This browser has no Web Audio'); return null; }
+  const c = new AC({ latencyHint: 'interactive' }), a = { ctx: c };
+  a.inst = c.createGain(); a.drum = c.createGain(); a.drum.gain.value = .9; a.takeBus = c.createGain();
+  a.tone = c.createBiquadFilter(); a.tone.type = 'lowpass'; a.tone.Q.value = .7;
+  a.comp = c.createDynamicsCompressor(); a.comp.threshold.value = -12; a.comp.ratio.value = 5; a.comp.attack.value = .004; a.comp.release.value = .2;
+  a.master = c.createGain(); a.analyser = c.createAnalyser(); a.analyser.fftSize = 512;
+  a.echoSend = c.createGain(); a.delay = c.createDelay(1.5); a.fbTone = c.createBiquadFilter(); a.fbTone.type = 'lowpass'; a.fbTone.frequency.value = 2600; a.fb = c.createGain();
+  a.inst.connect(a.tone); a.tone.connect(a.comp); a.tone.connect(a.echoSend).connect(a.delay); a.delay.connect(a.fbTone).connect(a.fb).connect(a.delay); a.delay.connect(a.comp);
+  a.drum.connect(a.comp); a.comp.connect(a.master); a.takeBus.connect(a.master); a.master.connect(a.analyser); a.analyser.connect(c.destination);
+  a.tap = c.createScriptProcessor(4096, 2, 2); const mute = c.createGain(); mute.gain.value = 0; a.master.connect(a.tap); a.tap.connect(mute).connect(c.destination); a.tap.onaudioprocess = onTap;
+  // pen keyboard voice (one note at a time, like the real thing)
+  a.osc = c.createOscillator(); a.osc2 = c.createOscillator(); a.duetG = c.createGain(); a.duetG.gain.value = 0;
+  a.pre = c.createGain(); a.shaper = c.createWaveShaper(); a.wah = c.createBiquadFilter(); a.wah.type = 'lowpass'; a.wah.Q.value = 5; a.amp = c.createGain(); a.amp.gain.value = 0;
+  a.osc.connect(a.pre); a.osc2.connect(a.duetG).connect(a.pre); a.pre.connect(a.shaper).connect(a.wah).connect(a.amp).connect(a.inst);
+  a.lfo = c.createOscillator(); a.lfo.frequency.value = 6.2; a.vibG = c.createGain(); a.vibG.gain.value = 0; a.lfo.connect(a.vibG);
+  a.bub = c.createOscillator(); a.bub.frequency.value = 27; a.bub.type = 'square'; a.bubG = c.createGain(); a.bubG.gain.value = 0; a.bub.connect(a.bubG);
+  for (const o of [a.osc, a.osc2]) { a.vibG.connect(o.detune); a.bubG.connect(o.detune); }
+  // Magic Paper voice
+  a.dosc = c.createOscillator(); a.dosc.type = 'triangle'; a.damp = c.createGain(); a.damp.gain.value = 0; a.dosc.connect(a.damp).connect(a.inst);
+  [a.osc, a.osc2, a.lfo, a.bub, a.dosc].forEach(o => o.start());
+  const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; a.noise = nb;
+  const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * 7) * .7; } a.fuzzCurve = curve;
+  return a;
+}
+function applyAll() {
+  if (!A) return; const t = ctx.currentTime, v = VOICES[S.voice];
+  if (typeof v.wave === 'string') { A.osc.type = v.wave; A.osc2.type = v.wave; }
+  else { const w = ctx.createPeriodicWave(new Float32Array(v.wave.length), Float32Array.from(v.wave)); A.osc.setPeriodicWave(w); A.osc2.setPeriodicWave(w); }
+  A.shaper.curve = v.fuzz ? A.fuzzCurve : null; A.pre.gain.setTargetAtTime(v.level, t, .02);
+  A.bubG.gain.setTargetAtTime(v.bubble || 0, t, .02);
+  A.vibG.gain.setTargetAtTime(S.vib ? 32 : 0, t, .03); A.duetG.gain.setTargetAtTime(S.duet ? .75 : 0, t, .02);
+  A.tone.frequency.setTargetAtTime(500 * Math.pow(24, S.tone), t, .05);
+  A.echoSend.gain.setTargetAtTime(S.echo * .9, t, .05); A.fb.gain.setTargetAtTime(.15 + S.echo * .55, t, .05);
+  A.delay.delayTime.setTargetAtTime(60 / bpm() * .75, t, .1);            // dotted-eighth echo, in time with the rhythm box
+  A.master.gain.setTargetAtTime(S.level, t, .05);
+}
+function ensureAudio() {
+  if (!A) { A = buildAudio(); if (!A) return false; ctx = A.ctx; applyAll(); }
+  if (ctx.state === 'suspended') ctx.resume();
+  return true;
+}
+
+// ---------- pen keyboard ----------
+const NAT = [57,59,60,62,64,65,67,69,71,72,74,76], NAT_N = ['A','B','C','D','E','F','G','A','B','C','D','E'];
+const SHARP_AFTER = [0,2,3,5,6,7,9,10];            // a sharp sits after these natural keys
+const keysEl = $('keys'), keyEls = new Map();
+NAT.forEach((m, i) => { const k = h('div', 'k', NAT_N[i]); k.style.left = (i / 12 * 100) + '%'; k.style.width = (100 / 12) + '%'; keysEl.append(k); keyEls.set(m, k); });
+SHARP_AFTER.forEach(i => { const m = NAT[i] + 1, k = h('div', 'k sh', NAT_N[i] + '#'); k.style.left = ((i + .62) / 12 * 100) + '%'; k.style.width = (.76 / 12 * 100) + '%'; keysEl.append(k); keyEls.set(m, k); });
+let penId = null, penNote = null;
+function keyAt(e) {
+  const r = keysEl.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, .9999), y = clamp((e.clientY - r.top) / r.height, 0, 1), pos = x * 12;
+  if (y < .42) for (const i of SHARP_AFTER) if (pos >= i + .62 && pos <= i + 1.38) return { m: NAT[i] + 1, y };
+  return { m: NAT[Math.floor(pos)], y };
+}
+function penPlay(e, first) {
+  const { m, y } = keyAt(e), t = ctx.currentTime;
+  if (m !== penNote) {
+    if (penNote != null) keyEls.get(penNote).classList.remove('lit');
+    penNote = m; keyEls.get(m).classList.add('lit');
+    const f = mtof(m + octShift());
+    A.osc.frequency.setValueAtTime(f, t); A.osc2.frequency.setValueAtTime(f * 1.4983, t);   // a fifth above for DUET
+    if (navigator.vibrate && !first) navigator.vibrate(4);
+  }
+  A.wah.frequency.setTargetAtTime(350 * Math.pow(22, 1 - y), t, .02);    // finger higher on the key = brighter
+  A.amp.gain.setTargetAtTime(1, t, .004);
+}
+function penUp() { if (penNote != null) keyEls.get(penNote).classList.remove('lit'); penNote = null; penId = null; if (A) A.amp.gain.setTargetAtTime(0, ctx.currentTime, .02); }
+keysEl.addEventListener('pointerdown', e => { e.preventDefault(); if (!ensureAudio() || penId != null) return; penId = e.pointerId; try { keysEl.setPointerCapture(e.pointerId); } catch (err) {} penPlay(e, true); });
+keysEl.addEventListener('pointermove', e => { if (e.pointerId === penId) penPlay(e); });
+keysEl.addEventListener('pointerup', e => { if (e.pointerId === penId) penUp(); });
+keysEl.addEventListener('pointercancel', e => { if (e.pointerId === penId) penUp(); });
+keysEl.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---------- Magic Paper ----------
+const dc = $('doodle'), dg = dc.getContext('2d'); let DW = 0, DH = 0, DPR = 1, drawing = null, playCol = -1;
+function sizeDoodle() { const r = dc.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); DW = Math.max(1, Math.round(r.width)); DH = Math.max(1, Math.round(r.height)); dc.width = DW * DPR; dc.height = DH * DPR; }
+function dPos(e) { const r = dc.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, .9999), clamp((e.clientY - r.top) / r.height, 0, 1)]; }
+function inkTo(x, y) {   // fill every column between the last point and this one, so a fast stroke leaves no holes
+  const c1 = Math.floor(x * COLS);
+  if (drawing) { const c0 = Math.floor(drawing[0] * COLS), n = Math.abs(c1 - c0); for (let k = 0; k <= n; k++) { const u = n ? k / n : 1, c = Math.round(c0 + (c1 - c0) * u); doodle[c] = drawing[1] + (y - drawing[1]) * u; } }
+  else doodle[c1] = y;
+  drawing = [x, y];
+}
+dc.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); try { dc.setPointerCapture(e.pointerId); } catch (err) {} drawing = null; $('tip').classList.add('gone'); inkTo(...dPos(e)); });
+dc.addEventListener('pointermove', e => { if (drawing) inkTo(...dPos(e)); });
+const inkEnd = () => { if (drawing) { drawing = null; lsSet(LSD, doodle); } };
+dc.addEventListener('pointerup', inkEnd); dc.addEventListener('pointercancel', inkEnd);
+const doodleNote = y => DOODLE_NOTES[clamp(Math.round((1 - y) * (DOODLE_NOTES.length - 1)), 0, DOODLE_NOTES.length - 1)];
+function drawDoodle() {
+  dg.setTransform(DPR, 0, 0, DPR, 0, 0); dg.fillStyle = '#fbf4df'; dg.fillRect(0, 0, DW, DH);
+  dg.strokeStyle = 'rgba(30,58,138,.13)'; dg.lineWidth = 1; dg.beginPath();                 // squared paper
+  for (let c = 0; c <= COLS; c += 2) { const x = Math.round(c / COLS * DW) + .5; dg.moveTo(x, 0); dg.lineTo(x, DH); }
+  for (let y = 0; y <= DH; y += DH / 8) { dg.moveTo(0, Math.round(y) + .5); dg.lineTo(DW, Math.round(y) + .5); }
+  dg.stroke();
+  dg.strokeStyle = 'rgba(232,98,42,.45)'; dg.beginPath(); for (let c = 0; c <= COLS; c += 16) { const x = Math.round(c / COLS * DW) + .5; dg.moveTo(x, 0); dg.lineTo(x, DH); } dg.stroke();
+  if (playCol >= 0) { dg.fillStyle = 'rgba(232,98,42,.28)'; dg.fillRect(playCol / COLS * DW, 0, DW / COLS, DH); }
+  dg.strokeStyle = '#1e3a8a'; dg.lineWidth = 4; dg.lineJoin = 'round'; dg.lineCap = 'round'; dg.beginPath(); let pen = false;      // the biro line
+  for (let c = 0; c < COLS; c++) { const v = doodle[c]; if (v == null) { pen = false; continue; } const x = (c + .5) / COLS * DW, y = v * DH; if (pen) dg.lineTo(x, y); else { dg.moveTo(x - .01, y); dg.lineTo(x, y); } pen = true; }
+  dg.stroke();
+  if (playCol >= 0 && doodle[playCol] != null) { dg.fillStyle = '#e8622a'; dg.beginPath(); dg.arc((playCol + .5) / COLS * DW, doodle[playCol] * DH, 8, 0, 7); dg.fill(); }
+}
+function surprise() {   // a wandering line with a couple of rests, so it sounds like a phrase
+  let y = .3 + Math.random() * .4; const rest = new Set(); for (let k = 0; k < 2; k++) { const s = Math.floor(Math.random() * COLS); for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) rest.add((s + i) % COLS); }
+  doodle = Array.from({ length: COLS }, (_, c) => { if (c % 2 === 0) y = clamp(y + (Math.random() - .5) * .34, .05, .95); return rest.has(c) ? null : y; });
+  lsSet(LSD, doodle); $('tip').classList.add('gone');
+}
+
+// ---------- clock: rhythm box + Magic Paper ----------
+let doodleOn = false, timer = 0, nextT = 0, step = 0, visQ = [], lastDoodleNote = null;
+const clockNeeded = () => doodleOn || S.rhythm > 0;
+function syncClock() {
+  if (clockNeeded() && !timer) { if (!ensureAudio()) return; step = 0; nextT = ctx.currentTime + .06; visQ = []; lastDoodleNote = null; schedule(); timer = setInterval(schedule, 25); }
+  else if (!clockNeeded() && timer) { clearInterval(timer); timer = 0; visQ = []; playCol = -1; if (A) A.damp.gain.setTargetAtTime(0, ctx.currentTime, .02); }
+}
+function schedule() {
+  const sd = 60 / bpm() / 4;
+  while (nextT < ctx.currentTime + .12) {
+    const R = RHYTHMS[S.rhythm];
+    if (R.len) { const s = step % R.len; if (R.k.includes(s)) kick(nextT); if ((R.s || []).includes(s)) snare(nextT); if ((R.r || []).includes(s)) rim(nextT); if (R.h.includes(s)) hat(nextT, s % 4 === 2); }
+    const col = step % COLS;
+    if (doodleOn) {
+      const v = doodle[col], g = A.damp.gain;
+      if (v == null) { g.setTargetAtTime(0, nextT, .012); lastDoodleNote = null; }
+      else { const n = doodleNote(v); A.dosc.frequency.setValueAtTime(mtof(n), nextT);
+        if (n !== lastDoodleNote) { g.setValueAtTime(.0001, nextT); g.linearRampToValueAtTime(.34, nextT + .008); g.setTargetAtTime(.2, nextT + .02, .08); }   // re-pluck only when the note changes
+        lastDoodleNote = n; }
+    } else if (lastDoodleNote != null) { A.damp.gain.setTargetAtTime(0, nextT, .012); lastDoodleNote = null; }
+    visQ.push({ t: nextT, col }); nextT += sd; step++;
+  }
+}
+function nz(t, dur, type, f, peak, dec) { const s = ctx.createBufferSource(); s.buffer = A.noise; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const g = ctx.createGain();
+  g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0005, t + dec); s.connect(fl).connect(g).connect(A.drum); s.start(t); s.stop(t + dur); }
+function tn(t, f0, f1, peak, dec, type) { const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec * .6); const g = ctx.createGain();
+  g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0005, t + dec); o.connect(g).connect(A.drum); o.start(t); o.stop(t + dec + .05); }
+const kick = t => tn(t, 150, 45, .9, .2);
+const snare = t => { nz(t, .2, 'highpass', 1500, .4, .14); tn(t, 220, 150, .3, .08, 'triangle'); };
+const rim = t => tn(t, 900, 700, .35, .04, 'triangle');
+const hat = (t, open) => nz(t, .12, 'highpass', 7000, open ? .16 : .11, open ? .09 : .035);
+
+// ---------- tape recorder ----------
+const MAX_SEC = 120, MAX_TAKES = 6;
+let rec = null, takes = [], playing = null, takeSeq = 1, reelAng = 0;
+function onTap(e) {
+  if (!rec) return;
+  const L = e.inputBuffer.getChannelData(0), R = e.inputBuffer.getChannelData(1), n = L.length, out = new Int16Array(n * 2);
+  for (let i = 0; i < n; i++) { out[i * 2] = clamp(L[i], -1, 1) * 32767; out[i * 2 + 1] = clamp(R[i], -1, 1) * 32767; }
+  rec.chunks.push(out); rec.frames += n; if (rec.frames / ctx.sampleRate >= MAX_SEC) setTimeout(stopRec, 0);
+}
+function startRec() { if (!ensureAudio()) return; stopPlay(); rec = { chunks: [], frames: 0 }; if ($('optOver').checked && takes[0]) playTake(takes[0], true); renderTransport(); }
+function stopRec() {
+  if (!rec) return; const r = rec; rec = null; stopPlay();
+  let data = new Int16Array(r.frames * 2), o = 0; for (const c of r.chunks) { data.set(c, o); o += c.length; }
+  if ($('optTrim').checked) data = trimSilence(data, ctx.sampleRate);
+  if (data.length < ctx.sampleRate * .1 * 2) { toast('Nothing on the tape. Press RECORD, then play.'); renderTransport(); return; }
+  const take = { id: Date.now(), name: 'TAPE ' + takeSeq++, sr: ctx.sampleRate, data };
+  takes.unshift(take); while (takes.length > MAX_TAKES) dbDelete(takes.pop().id);
+  dbPut(take); renderTakes(); renderTransport(); toast(take.name + ' recorded');
+}
+function trimSilence(d, sr) { const th = 90, n = d.length / 2; let a = 0, b = n - 1;
+  while (a < n && Math.abs(d[a * 2]) < th && Math.abs(d[a * 2 + 1]) < th) a++; while (b > a && Math.abs(d[b * 2]) < th && Math.abs(d[b * 2 + 1]) < th) b--;
+  a = Math.max(0, a - Math.floor(sr * .02)); b = Math.min(n - 1, b + Math.floor(sr * .08)); return a >= b ? new Int16Array(0) : d.slice(a * 2, (b + 1) * 2); }
+// Tape tricks. Reversing swaps the order of frames; speed is resampling (pitch and length change together, as on real tape).
+function tricked(data, speed, rev) {
+  const n = data.length / 2, m = Math.max(1, Math.floor(n / speed)), out = new Int16Array(m * 2);
+  for (let i = 0; i < m; i++) { let p = i * speed; if (rev) p = n - 1 - p; p = clamp(p, 0, n - 1); const a = Math.floor(p), b = Math.min(n - 1, a + 1), u = p - a;
+    out[i * 2] = data[a * 2] * (1 - u) + data[b * 2] * u; out[i * 2 + 1] = data[a * 2 + 1] * (1 - u) + data[b * 2 + 1] * u; }
+  return out;
+}
+function playTake(take, plain) {
+  if (!ensureAudio()) return; stopPlay();
+  const d = plain ? take.data : tricked(take.data, S.speed, S.rev), n = d.length / 2, buf = ctx.createBuffer(2, n, take.sr), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  for (let i = 0; i < n; i++) { L[i] = d[i * 2] / 32768; R[i] = d[i * 2 + 1] / 32768; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(A.takeBus); src.start();
+  playing = { src, id: take.id }; src.onended = () => { if (playing && playing.src === src) { playing = null; renderTakes(); renderTransport(); } };
+  renderTakes(); renderTransport();
+}
+function stopPlay() { if (playing) { try { playing.src.onended = null; playing.src.stop(); } catch (e) {} playing = null; renderTakes(); renderTransport(); } }
+function encodeWav(d, sr, loopReady) {
+  if (loopReady) { const n = d.length / 2, x = Math.min(Math.floor(sr * .5), Math.floor(n / 4));
+    if (x > 16) { const out = d.slice(0, (n - x) * 2); for (let i = 0; i < x; i++) { const t = i / x; for (let c = 0; c < 2; c++) out[i * 2 + c] = d[i * 2 + c] * t + d[(n - x + i) * 2 + c] * (1 - t); } d = out; } }
+  const ab = new ArrayBuffer(44 + d.length * 2), dv = new DataView(ab), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) dv.setInt16(44 + i * 2, d[i], true);
+  return new Blob([ab], { type: 'audio/wav' });
+}
+function exportTake(take) {
+  const tag = (S.speed === .5 ? '-slug' : S.speed === 2 ? '-chipmunk' : '') + (S.rev ? '-backwards' : '') + ($('optLoop').checked ? '-loop' : '');
+  offerFile(`buzz-box-${take.name.toLowerCase().replace(/\s+/g, '-')}${tag}.wav`, encodeWav(tricked(take.data, S.speed, S.rev), take.sr, $('optLoop').checked));
+}
+let db = null;
+function dbOpen() { return new Promise(res => { try { const r = indexedDB.open('buzz-box', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); }
+function dbPut(t) { try { db && db.transaction('takes', 'readwrite').objectStore('takes').put({ id: t.id, name: t.name, sr: t.sr, data: t.data.buffer }); } catch (e) {} }
+function dbDelete(id) { try { db && db.transaction('takes', 'readwrite').objectStore('takes').delete(id); } catch (e) {} }
+function dbLoad() { return new Promise(res => { if (!db) return res(); try { const r = db.transaction('takes').objectStore('takes').getAll();
+  r.onsuccess = () => { takes = (r.result || []).filter(t => t && t.data && t.sr > 0).map(t => ({ id: t.id, name: String(t.name || 'TAPE').slice(0, 20), sr: t.sr, data: new Int16Array(t.data) })).sort((a, b) => b.id - a.id).slice(0, MAX_TAKES);
+    takeSeq = takes.reduce((m, t) => Math.max(m, (parseInt(t.name.replace(/\D/g, '')) || 0) + 1), 1); res(); }; r.onerror = () => res(); } catch (e) { res(); } }); }
+
+// ---------- file saving (plain download, or the claude.ai downloads capability) ----------
+let downloadsCap = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloadsCap = d; }, () => {}); } catch (e) {}
+async function offerFile(name, blob) {
+  if (downloadsCap) { try { await downloadsCap.save({ filename: name.replace(/\.wav$/i, '.zip'), data: await zipOne(name, blob) }); toast('Saved'); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Download cancelled' : 'Downloads are blocked here. Use the web page version.'); } return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Downloaded ' + name);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function zipOne(name, blob) {
+  const data = new Uint8Array(await blob.arrayBuffer()), nm = new TextEncoder().encode(name);
+  let crc = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) crc = CRC[(crc ^ data[i]) & 255] ^ (crc >>> 8); crc = (crc ^ 0xFFFFFFFF) >>> 0;
+  const lh = new DataView(new ArrayBuffer(30)), cd = new DataView(new ArrayBuffer(46)), ed = new DataView(new ArrayBuffer(22));
+  lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+  cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(14, 33, true); cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, nm.length, true);
+  ed.setUint32(0, 0x06054b50, true); ed.setUint16(8, 1, true); ed.setUint16(10, 1, true); ed.setUint32(12, 46 + nm.length, true); ed.setUint32(16, 30 + nm.length + data.length, true);
+  return new Blob([lh, nm, data, cd, nm, ed], { type: 'application/zip' });
+}
+
+// ---------- controls ----------
+const voiceBtns = VOICES.map((v, i) => { const b = h('button', 'btn', v.name); b.addEventListener('click', () => { S.voice = i; save(); ensureAudio(); applyAll(); renderSwitches(); }); $('voices').append(b); return b; });
+const rhyBtns = RHYTHMS.map((r, i) => { const b = h('button', 'btn', r.name); b.addEventListener('click', () => { S.rhythm = i; save(); renderSwitches(); syncClock(); }); $('rhythm').append(b); return b; });
+function renderSwitches() {
+  voiceBtns.forEach((b, i) => b.classList.toggle('on', i === S.voice)); rhyBtns.forEach((b, i) => b.classList.toggle('on', i === S.rhythm));
+  $('rhyName').textContent = RHYTHMS[S.rhythm].name + (S.rhythm ? ' · ' + bpm() + ' BPM' : '');
+  $('vibBtn').classList.toggle('on', S.vib); $('duetBtn').classList.toggle('on', S.duet);
+  $('doodleBtn').classList.toggle('on', doodleOn); $('doodleBtn').textContent = doodleOn ? '■ STOP DOODLE' : '▶ PLAY DOODLE';
+  document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === S.speed)); $('revBtn').classList.toggle('on', S.rev);
+  const nm = (S.speed === .5 ? 'SLUG' : S.speed === 2 ? 'CHIPMUNK' : 'NORMAL') + (S.rev ? ' + BACKWARDS' : S.speed === 1 ? ' SPEED' : '');
+  $('trickName').textContent = nm; $('tapeMode').textContent = nm.replace(' SPEED', '');
+}
+$('vibBtn').addEventListener('click', () => { S.vib = !S.vib; save(); ensureAudio(); applyAll(); renderSwitches(); });
+$('duetBtn').addEventListener('click', () => { S.duet = !S.duet; save(); ensureAudio(); applyAll(); renderSwitches(); });
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.speed; save(); renderSwitches(); if (playing) { const t = takes.find(k => k.id === playing.id); if (t) playTake(t); } }));
+$('revBtn').addEventListener('click', () => { S.rev = !S.rev; save(); renderSwitches(); if (playing) { const t = takes.find(k => k.id === playing.id); if (t) playTake(t); } });
+$('doodleBtn').addEventListener('click', () => { if (!doodleOn && doodle.every(v => v == null)) { surprise(); toast('Blank paper, so I drew one for you'); } doodleOn = !doodleOn; renderSwitches(); syncClock(); });
+$('scribbleBtn').addEventListener('click', surprise);
+$('clearBtn').addEventListener('click', () => { doodle = Array(COLS).fill(null); lsSet(LSD, doodle); $('tip').classList.remove('gone'); });
+const KNOBS = [['octave','OCTAVE', v => ['LOW','MID','HIGH'][clamp(Math.round(v * 2), 0, 2)], .5], ['tone','TONE', v => Math.round(v * 10)], ['echo','ECHO', v => Math.round(v * 10)], ['tempo','TEMPO', () => bpm()], ['level','LEVEL', v => Math.round(v * 10)]];
+KNOBS.forEach(([k, label, fmt, snap]) => {
+  const el = h('div', 'knob'); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', label);
+  const cap = h('div', 'knob-cap'), dial = h('div', 'knob-dial'); dial.append(h('i')); cap.append(dial); const val = h('div', 'knob-val'); el.append(cap, h('div', 'knob-lbl', label), val);
+  const upd = () => { const shown = snap ? Math.round(S[k] / snap) * snap : S[k]; cap.style.setProperty('--ka', (-135 + 270 * shown) + 'deg'); val.textContent = fmt(S[k]); el.setAttribute('aria-valuetext', String(fmt(S[k]))); };
+  const set = v => { S[k] = clamp(v, 0, 1); save(); applyAll(); upd(); if (k === 'tempo') renderSwitches(); };
+  let sy = 0, sv = 0, drag = false;
+  cap.addEventListener('pointerdown', e => { cap.setPointerCapture(e.pointerId); drag = true; sy = e.clientY; sv = S[k]; e.preventDefault(); });
+  cap.addEventListener('pointermove', e => { if (drag) set(sv + (sy - e.clientY) / 150); });
+  const end = () => { if (drag && snap) set(Math.round(S[k] / snap) * snap); drag = false; }; cap.addEventListener('pointerup', end); cap.addEventListener('pointercancel', end);
+  cap.addEventListener('dblclick', () => set(DEF[k]));
+  el.addEventListener('keydown', e => { const d = snap || .05; if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(S[k] + d); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(S[k] - d); e.preventDefault(); } });
+  $('knobs').append(el); upd();
+});
+$('recBtn').addEventListener('click', () => rec ? stopRec() : startRec());
+$('playBtn').addEventListener('click', () => playing ? stopPlay() : takes[0] && playTake(takes[0]));
+$('wavBtn').addEventListener('click', () => takes[0] && exportTake(takes[0]));
+$('helpBtn').addEventListener('click', () => { const d = $('pHelp'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+function renderTransport() {
+  $('recBtn').classList.toggle('on', !!rec); $('recBtn').textContent = rec ? '■ STOP' : '● RECORD'; $('recLamp').classList.toggle('on', !!rec);
+  $('playBtn').disabled = $('wavBtn').disabled = !takes.length || !!rec; $('playBtn').textContent = playing ? '■ STOP' : '▶ PLAY';
+}
+function fmt(sec) { const m = Math.floor(sec / 60), s = sec - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function renderTakes() {
+  const host = $('takes'); host.textContent = ''; $('takeTag').textContent = takes.length ? takes.length + (takes.length === 1 ? ' TAPE' : ' TAPES') : 'NO TAPES';
+  if (!takes.length) { host.append(h('p', 'note-p', 'No tapes yet. Press ● RECORD, play something, then press it again.')); return; }
+  takes.forEach(t => { const row = h('div', 'take'), on = playing && playing.id === t.id, p = h('button', 'mini', on ? '■' : '▶'), w = h('button', 'mini', 'WAV'), x = h('button', 'mini', '✕');
+    p.setAttribute('aria-label', (on ? 'Stop ' : 'Play ') + t.name); w.setAttribute('aria-label', 'Export ' + t.name + ' as WAV'); x.setAttribute('aria-label', 'Delete ' + t.name);
+    p.addEventListener('click', () => on ? stopPlay() : playTake(t)); w.addEventListener('click', () => exportTake(t));
+    x.addEventListener('click', () => { if (x.dataset.arm) { if (on) stopPlay(); takes = takes.filter(k => k !== t); dbDelete(t.id); renderTakes(); renderTransport(); } else { x.dataset.arm = 1; x.textContent = 'SURE?'; setTimeout(() => { delete x.dataset.arm; x.textContent = '✕'; }, 2200); } });
+    row.append(h('span', 'nm', t.name), h('span', 'du', fmt(t.data.length / 2 / t.sr)), p, w, x); host.append(row); });
+}
+// computer keyboard: the number row plays the natural keys
+const PC = '1234567890-=';
+document.addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,select'))) return; const i = PC.indexOf(e.key); if (i < 0 || !ensureAudio()) return;
+  const m = NAT[i], t = ctx.currentTime; if (penNote != null) keyEls.get(penNote).classList.remove('lit'); penNote = m; keyEls.get(m).classList.add('lit');
+  A.osc.frequency.setValueAtTime(mtof(m + octShift()), t); A.osc2.frequency.setValueAtTime(mtof(m + octShift()) * 1.4983, t); A.wah.frequency.setTargetAtTime(4000, t, .02); A.amp.gain.setTargetAtTime(1, t, .004); });
+document.addEventListener('keyup', e => { const i = PC.indexOf(e.key); if (i >= 0 && penNote === NAT[i] && penId == null) penUp(); });
+
+// ---------- drawing: tape reels ----------
+const rc = $('reels'), rg = rc.getContext('2d');
+function drawReels(dt) {
+  const moving = rec ? 1 : playing ? S.speed * (S.rev ? -1 : 1) : 0; reelAng += moving * dt * 3.2;
+  rg.clearRect(0, 0, 560, 152); rg.fillStyle = '#2a1c12'; rg.fillRect(0, 0, 560, 152);
+  rg.strokeStyle = '#6b4a2e'; rg.lineWidth = 3; rg.beginPath(); rg.moveTo(150, 118); rg.lineTo(410, 118); rg.stroke();                // tape path
+  for (const [cx, fill] of [[150, .62], [410, .38]]) {
+    rg.fillStyle = '#5a3a22'; rg.beginPath(); rg.arc(cx, 70, 26 + fill * 34, 0, 7); rg.fill();                                           // wound tape
+    rg.fillStyle = '#e9dcc0'; rg.beginPath(); rg.arc(cx, 70, 26, 0, 7); rg.fill();
+    rg.fillStyle = '#2a1c12'; for (let k = 0; k < 3; k++) { const a = reelAng + k * 2.094; rg.beginPath(); rg.arc(cx + Math.cos(a) * 13, 70 + Math.sin(a) * 13, 6, 0, 7); rg.fill(); }
+    rg.beginPath(); rg.arc(cx, 70, 5, 0, 7); rg.fill();
+  }
+}
+let lastT = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
+  if (timer && ctx) { while (visQ.length && visQ[0].t <= ctx.currentTime) playCol = visQ.shift().col; if (!doodleOn) playCol = -1; }
+  drawDoodle(); drawReels(dt);
+  $('timer').textContent = fmt(rec && ctx ? rec.frames / ctx.sampleRate : 0);
+  requestAnimationFrame(frame);
+}
+
+// ---------- iPhone / iPad sound fixes ----------
+// 1. iOS mutes Web Audio when the ring/silent switch is on silent. Marking the page as
+//    media "playback" (plus a silent looping <audio> for older iOS) makes it play like a music app.
+// 2. iOS only lets a page start sound inside touchend/click, so we wake the audio on every release.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let silentEl = null;
+function iosPlaybackMode() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!IS_IOS) return;
+  try {
+    if (!silentEl) { const n = 4000, ab = new ArrayBuffer(44 + n), dv = new DataView(ab), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); str(36, 'data'); dv.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) dv.setUint8(44 + i, 128);
+      silentEl = document.createElement('audio'); silentEl.setAttribute('playsinline', ''); silentEl.loop = true; silentEl.src = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' })); }
+    if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+function wakeAudio() { iosPlaybackMode(); ensureAudio(); }
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { penUp(); } else if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+
+// ---------- start ----------
+window.addEventListener('resize', sizeDoodle);
+if (doodle.some(v => v != null)) $('tip').classList.add('gone');
+renderSwitches(); renderTransport(); renderTakes(); sizeDoodle();
+dbOpen().then(dbLoad).then(() => { renderTakes(); renderTransport(); });
+requestAnimationFrame(frame);
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
