@@ -230,7 +230,7 @@ select{background:#041414;border:2px solid var(--edge);border-radius:8px;padding
         <h3>EXTRA CONTROLS</h3>
         <ul>
           <li><b>HOLD</b> keeps a note droning after you lift off. Good for backgrounds.</li>
-          <li><b>TILT</b> plays by tilting your phone: left and right for pitch, forward and back for volume.</li>
+          <li><b>TILT</b> plays by tilting your phone: left and right for pitch, forward and back for volume. iPhone asks for permission the first time: choose <b>Allow</b>. If you chose Don't Allow by mistake, close the tab and open the page again.</li>
           <li><b>CIRCUIT</b> lets the machine improvise on its own. Record it for instant alien ambience, or play along.</li>
           <li><b>WOBBLE</b> is vibrato, <b>ECHO</b> is a tape echo, <b>SPACE</b> is a big reverb, <b>TONE</b> makes it darker or brighter.</li>
         </ul>
@@ -298,7 +298,7 @@ const S = Object.assign({}, DEF, (() => { const s = lsGet(LS) || {}; const o = {
   o.voice = clamp(o.voice | 0, 0, 3); o.scale = clamp(o.scale | 0, 0, SCALES.length - 1); o.root = clamp(o.root | 0, 0, 11); o.range = clamp(o.range ?? 1, 0, 2) | 0; return o; })());
 const save = () => lsSet(LS, S);
 let toastT = 0;
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2400); }
 
 // ---------- pitch mapping ----------
 const scaleNotes = () => { const iv = SCALES[S.scale][1], base = RANGES[S.range], out = [];
@@ -439,8 +439,16 @@ async function toggleTilt() {
     if (typeof D.requestPermission === 'function' && (await D.requestPermission()) !== 'granted') throw new Error('denied');
     window.addEventListener('deviceorientation', onTilt); tiltOn = true; $('hint').classList.add('gone');
     toast('Tilt left and right for pitch, forward and back for volume');
-    setTimeout(() => { if (tiltOn && !touches.has('tilt')) { tiltOn = false; renderToggles(); toast('No tilt sensor found on this device'); } }, 1500);
-  } catch (err) { toast('Tilt is not available here. Try it on a phone.'); }
+    setTimeout(() => { if (tiltOn && !touches.has('tilt')) { tiltOn = false; renderToggles(); toast('No tilt movement detected. This device may not have a tilt sensor.', 5000); } }, 2500);
+  } catch (err) {
+    // Say exactly why, because the fix is different each time.
+    const why = String(err && err.message || err);
+    let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+    if (framed) toast('Tilt only works on the web page itself, not inside this preview. Open the github.io link in Safari.', 7000);
+    else if (why === 'denied') toast('Motion access is blocked for this page. Close this tab, open the page again, tap TILT and choose Allow.', 8000);
+    else if (why === 'none') toast('This device has no tilt sensor.', 5000);
+    else toast('Tilt could not start (' + why.slice(0, 60) + '). Try Safari, and choose Allow when it asks.', 8000);
+  }
   renderToggles();
 }
 
