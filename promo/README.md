@@ -20,3 +20,7 @@ Everything in `source/` runs from this repo's folder layout (paths assume
 
 Captions are in `record.js` (the `t=` and `s=` parts of each tool's URL) and the
 cards are in `composer.html`.
+
+## Follow-up shorts (15 s each)
+
+`tiktok-2-grave-bits.mp4`, `tiktok-3-bit-pocket-sfx.mp4`, `tiktok-4-jingle-bits.mp4`: a hook card, the tool in action, an end card. Made by `source/shorts/`: each short is described in `specs.json` (captions, hook text, timed button presses), `node make_short.js KEY` records it and renders its sounds, `python3 cut_short.py KEY` cuts and mixes it.

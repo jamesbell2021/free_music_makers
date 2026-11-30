@@ -76,3 +76,27 @@ Horror music and scary sounds. Heartbeats, creaking doors, chains, whispers and 
 
 Made by 3BL_Indie, a dad and twin sons making games in County Down. Our first big game, Forged in Formation, is coming to Steam 👇
 https://store.steampowered.com/app/5622490/Forged_in_Formation/
+
+## TikTok follow-ups
+
+Each video is 14.7 s, 1080x1920. Post them from your phone. Download each one from GitHub first (open the file, then the download button).
+
+### TikTok 2 · Thursday 3 December, 7pm · `tiktok-2-grave-bits.mp4`
+
+Need scary sounds for your horror game? 👻 Grave Bits makes 8-bit horror music and SFX right in your browser. Heartbeats, creaking doors, screams, jump scares. Free, no install. Link in bio 🔗
+
+#gamedev #horrorgame #indiedev #indiehorror #8bit #chiptune #soundeffects #godot #unrealengine #gamedevtips
+
+### TikTok 3 · Sunday 6 December, 7pm · `tiktok-3-bit-pocket-sfx.mp4`
+
+Retro game sound effects in 10 seconds 👾 Pick a sound, hit RANDOM, tweak it, export the WAV. Bit Pocket is free and runs on your phone. Link in bio 🔗
+
+#gamedev #indiedev #soundeffects #sfx #8bit #retrogaming #pixelart #godotengine #gamedevtips #chiptune
+
+### TikTok 4 · Wednesday 9 December, 7pm · `tiktok-4-jingle-bits.mp4`
+
+Making a Christmas game? 🎄 Jingle Bits does 8-bit Jingle Bells, sleigh bells and festive SFX: jumps, presents, snowballs and a ho ho ho. Free in your browser. Link in bio 🔗
+
+#gamedev #christmas #christmasgame #indiedev #8bit #chiptune #jinglebells #godot #pixelart #retrogaming
+
+Cover tip: pick the first second (the big hook text) as the cover on each one.
