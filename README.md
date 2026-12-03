@@ -11,6 +11,7 @@ students and anyone building their own games.
 | Grave Bits | `grave-bits/` | Horror music and scary sound effects |
 | Astro Theremin | `astro-theremin/` | Eerie sci-fi tones, saucers and alien ambiences, played by touch |
 | Buzz Box | `buzz-box/` | A 1970s pen organ: buzzy tunes, drawn melodies and warped-tape sounds |
+| Chroma Sampler | `chroma-sampler/` | Record or load sounds, play them on 16 pads, change your voice, export WAVs |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -144,3 +145,23 @@ A 1970s-style pocket organ played with your finger as the pen. **Play it:** http
 | WAV export | 16-bit stereo, with an optional loop-ready crossfade. |
 
 It is an original design in the spirit of 1970s stylus organs, not a copy of any product.
+
+---
+
+# Chroma Sampler · Pocket Sampler & Voice Changer (`chroma-sampler/`)
+
+A 16-pad sampler with a voice changer, in the same LCD style as the other makers. **Play it:** https://jamesbell2021.github.io/free_music_makers/chroma-sampler/
+
+| Feature | Details |
+|---|---|
+| 16 pads | 16 built-in sounds made in code (kick, snare, hats, bass, synth, vocal chops, laser, horn). One sound per pad at a time, like a real sampler. |
+| Record and load | Record your voice (6 seconds, dead air trimmed for you) or load WAV and MP3 files (up to 12 seconds). Drag across the screen to trim. LOOP, REVERSE and NORMALISE per pad. |
+| Voice effects | CHIPMUNK, MONSTER, ROBOT, 8-BIT, ALIEN, STUTTER, RADIO and WOBBLE, plus pitch, filter, crush and space (echo and reverb) knobs. |
+| Live voice | Runs the microphone through the same effects, including a pitch shifter. Use headphones. |
+| Modes | PADS, NOTES (play a pad as a keyboard) and STEPS (a 16-step pattern per pad), with tempo and swing. |
+| Saving | Autosaves everything, including your recordings, and keeps named kits in the browser. |
+| Export | One pad, a pattern loop (1, 2 or 4 bars, seamless if you like), or all pads as a zip of WAVs. The effects are baked in. |
+| Case and screen | Four case colours and the four LCD colours. |
+
+The effects chain is built once and used both live and by the WAV renderer, so exports sound like the pads.
+Microphone features need the web page itself (Safari or Chrome), not a preview window or another app's browser.
