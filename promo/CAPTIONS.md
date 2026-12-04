@@ -129,7 +129,7 @@ Link in bio 🔗
 
 Draw one pixel hero. Get twelve animations. 🎮
 
-We built SpriteForge for our games students and now it's free for everyone. Draw a character on a 16, 24 or 32 pixel grid, or start from one of 14 characters (heroes, Christmas and Halloween), press ANIMATE and it makes IDLE, WALK, RUN, JUMP, FALL, CLIMB, CROUCH, DASH, CAST, ATTACK, HIT and DEAD for you.
+We built SpriteForge for our games students and now it's free for everyone. Draw a character on a 16, 24 or 32 pixel grid, or start from one of 13 characters (heroes, Christmas and Halloween), press ANIMATE and it makes IDLE, WALK, RUN, JUMP, FALL, CLIMB, CROUCH, DASH, CAST, ATTACK, HIT and DEAD for you.
 
 Try it out in the TEST PLAY level with a ladder, switch the backdrop, then export a sprite sheet PNG, an atlas JSON and a ready-made Godot 4 SpriteFrames file. Touch drawing, undo, mirror mode, onion skin and PNG import. Runs on your phone with nothing to install.
 
