@@ -12,6 +12,7 @@ students and anyone building their own games.
 | Astro Theremin | `astro-theremin/` | Eerie sci-fi tones, saucers and alien ambiences, played by touch |
 | Buzz Box | `buzz-box/` | A 1970s pen organ: buzzy tunes, drawn melodies and warped-tape sounds |
 | Chroma Sampler | `chroma-sampler/` | Record or load sounds, play them on 16 pads, change your voice, export WAVs |
+| Pipe Rig | `pipe-rig/` | A techno drum machine played on plastic pipes, oil drums and scrap |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -165,3 +166,21 @@ A 16-pad sampler with a voice changer, in the same LCD style as the other makers
 
 The effects chain is built once and used both live and by the WAV renderer, so exports sound like the pads.
 Microphone features need the web page itself (Safari or Chrome), not a preview window or another app's browser.
+
+---
+
+# Pipe Rig · Plastic-Pipe Techno Drum Machine (`pipe-rig/`)
+
+**Play it:** https://jamesbell2021.github.io/free_music_makers/pipe-rig/
+
+| Feature | Details |
+|---|---|
+| 16 pads | Four melodic PVC pipes tuned to F Phrygian, four bass tubes, oil-drum kick, bucket snare, open and closed pneumatic hats (the closed hat cuts the open one off), scaffold clang, rim click, bottle-cap shaker and spring coil. Every sound is made in code. |
+| Striker | FOAM PAD, FLIP-FLOP or HARD STICK change the slap, the pitch drop and the decay of every hit. |
+| FX rack | Cutoff and resonance (acid filter), drive, dub echo (synced to the tempo), tunnel reverb and master volume. |
+| Sequencer | 16 tracks by 16 steps, mute, solo and volume per track, tempo, swing, overdub recording and three quick grooves. |
+| Screen | The LCD hangs sixteen pipes from the top; each one shakes and fills when hit, with a bucket-head drummer and a level meter. |
+| Saving | Autosave, named patterns in the browser, and backup files. It also opens the older PIPE-909 project files. |
+| Export | A loop of 1, 2 or 4 bars (seamless if you like), the selected pad, or all pads as a zip of WAVs. |
+
+The effects chain is built once and used both live and by the WAV renderer, so exports sound like the pads.

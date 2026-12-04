@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pipe Rig: a free techno drum machine played on plastic pipes, oil drums and scrap metal. 16 pads, a 16-step sequencer, acid filter, dub echo and tunnel reverb, with WAV export for your own games. From 3BL_Indie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipe Rig | Free Music Makers by 3BL_Indie">
+<meta property="og:description" content="A free techno drum machine played on plastic pipes, oil drums and scrap metal. Build a beat and export WAVs for your own games.">
+<meta property="og:url" content="https://jamesbell2021.github.io/free_music_makers/pipe-rig/">
+<meta property="og:image" content="https://jamesbell2021.github.io/free_music_makers/pipe-rig/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jamesbell2021.github.io/free_music_makers/pipe-rig/share.jpg">
+<!--ARTIFACT-START-->
+<title>Pipe Rig</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#16171d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;600;700&display=swap">
+<style>
+/* Layout: phone-portrait first. One rig column (screen, transport, 4x4 pads, step strip,
+   knobs); patterns, export and help sit beside it on wide screens.
+   The hazard-stripe case is the Pipe Rig's own look; the screen is the shared LCD look of the
+   other Free Music Makers. Single dark page, so no light theme. */
+:root{
+  color-scheme:dark;
+  --bg:#16171d; --fg:#f3f1ea; --dim:#a9a6b8; --edge:#0a0a10; --panel:#1d1e27;
+  --gold:#ffb800; --cyan:#00e5ff; --lime:#a3ff12; --pink:#ff2a85; --orange:#ff5500;
+  --font-pixel:"Press Start 2P",ui-monospace,"Courier New",monospace;
+  --font-body:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 56px;
+  -webkit-tap-highlight-color:transparent;
+  background:radial-gradient(circle at 15% 10%,rgba(255,85,0,.18),transparent 38%),radial-gradient(circle at 85% 72%,rgba(0,229,255,.13),transparent 40%),
+    radial-gradient(#2a2c37 1px,transparent 1px) 0 0/20px 20px,var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,470px) minmax(0,1fr);align-items:start}}
+
+/* ---------- the case: hazard-stripe border, four shell colours ---------- */
+.device{--shell:#2d323c;--shell2:#1d2129;--label:#e9ebef;--sub:rgba(233,235,239,.72);
+  width:100%;max-width:470px;margin:0 auto 14px;padding:12px 12px 14px;border-radius:24px;display:flex;flex-direction:column;gap:10px;color:var(--label);
+  border:7px solid transparent;
+  background:linear-gradient(180deg,var(--shell),var(--shell2)) padding-box,repeating-linear-gradient(-45deg,#ffb800 0 12px,#12141a 12px 24px) border-box;
+  box-shadow:0 14px 0 #0a0b0f,0 26px 46px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,255,255,.12)}
+.device.case-pvc{--shell:#eef0f2;--shell2:#d5d9de;--label:#23262d;--sub:rgba(35,38,45,.7)}
+.device.case-safety{--shell:#ff7a2e;--shell2:#e65a12;--label:#1b0d03;--sub:rgba(27,13,3,.72)}
+.device.case-blue{--shell:#2f6bff;--shell2:#1f4fd8;--label:#f3f6ff;--sub:rgba(243,246,255,.78)}
+.plate{display:flex;align-items:center;gap:8px}
+.bolt{width:20px;height:20px;border-radius:5px;flex:none;background:linear-gradient(135deg,#c7ccd4,#7b828e);border:2px solid #14161b;position:relative;box-shadow:inset 0 1px 1px rgba(255,255,255,.6)}
+.bolt::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;margin-top:-1.5px;background:#14161b;transform:rotate(35deg)}
+.brand .bn{display:flex;align-items:center;gap:6px}
+.brand b{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;line-height:1;white-space:nowrap}
+.brand i{white-space:nowrap;font-style:normal;font-family:var(--font-pixel);font-size:7px;background:var(--orange);color:#140600;padding:4px 5px;border-radius:4px}
+.brand small{display:block;font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--sub);margin-top:5px}
+.plate .sp{flex:1}
+.mini{font-family:var(--font-pixel);font-size:7px;letter-spacing:.5px;padding:8px 8px;border-radius:7px;border:2px solid var(--edge);background:#23252e;color:#f1f3f5;box-shadow:0 2px 0 var(--edge);line-height:1.2}
+.mini:active{transform:translateY(2px);box-shadow:none}
+.mini:disabled{opacity:.4}
+
+/* ---------- the LCD (same look as Bit Pocket, Jingle Bits and Grave Bits) ---------- */
+.bezel{background:#0b0c10;border-radius:12px;padding:8px;border:2px solid var(--edge);box-shadow:inset 0 2px 8px rgba(0,0,0,.8)}
+.lcd-wrap{position:relative;border-radius:4px;overflow:hidden}
+#lcd{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges}
+.lcd-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+
+/* ---------- coloured rubber keys ---------- */
+.c-orange{--p1:#ff8a3d;--p2:#ff5500;--p3:#9c2f00;--ink:#1c0a00}
+.c-cyan{--p1:#25dcf5;--p2:#00b4d8;--p3:#006d85;--ink:#072229}
+.c-yellow{--p1:#ffd43b;--p2:#f5b800;--p3:#9c7400;--ink:#291e00}
+.c-lime{--p1:#a9f536;--p2:#82d60d;--p3:#4d8202;--ink:#162600}
+.c-magenta{--p1:#ff5ca8;--p2:#e0287d;--p3:#8a0f48;--ink:#fff}
+.c-coral{--p1:#ff6b57;--p2:#f04832;--p3:#9e2314;--ink:#fff}
+.c-dark{--p1:#3b3f4c;--p2:#262932;--p3:#0f1116;--ink:#f1f3f5}
+.btn,.pad,.stp{border:0;color:var(--ink,#fff);background:linear-gradient(180deg,var(--p1),var(--p2));
+  box-shadow:0 5px 0 var(--p3),0 7px 10px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.5);transition:transform .06s,box-shadow .06s}
+.btn:active,.pad:active,.pad.is-pressed,.stp:active{transform:translateY(4px);box-shadow:0 1px 0 var(--p3),0 2px 4px rgba(0,0,0,.3)}
+.btn{font-family:var(--font-pixel);font-size:8px;line-height:1.4;padding:10px 4px;min-height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn:disabled{opacity:.45}
+.led{width:8px;height:8px;border-radius:50%;background:#2c303a;box-shadow:inset 0 1px 2px rgba(0,0,0,.8);flex:none;transition:background .1s,box-shadow .1s}
+.led.on{background:var(--lc,#fff);box-shadow:0 0 8px var(--lc,#fff),0 0 14px var(--lc,#fff)}
+.transport{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-pixel);font-size:7px;letter-spacing:.5px;line-height:1.5}
+.label b{font-weight:normal;color:var(--sub)}
+
+/* ---------- pads ---------- */
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding-bottom:4px}
+.pad{position:relative;min-height:70px;border-radius:12px;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pad .top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-pixel);font-size:7px;opacity:.85}
+.pad .kh{display:none;padding:2px 3px;border-radius:3px;background:rgba(0,0,0,.25);font-size:7px}
+@media (hover:hover) and (pointer:fine){.pad .kh{display:inline}}
+.pad .main{font-weight:700;font-size:10px;line-height:1.08;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;word-break:break-word}
+.pad .sub{font-size:9px;letter-spacing:.5px;opacity:.75}
+.pad.sel{outline:3px solid #fff;outline-offset:-3px}
+.pad.muted{opacity:.45}
+.pad.solo::after{content:"SOLO";position:absolute;right:6px;bottom:5px;font-family:var(--font-pixel);font-size:6px;background:rgba(0,0,0,.4);color:#fff;padding:2px 3px;border-radius:3px}
+
+/* ---------- step strip ---------- */
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;background:rgba(0,0,0,.18);border-radius:14px;padding:9px 9px 11px}
+.stp{min-height:38px;border-radius:9px;font-family:var(--font-pixel);font-size:7px;background:linear-gradient(180deg,#3b3f4c,#262932);--p3:#0f1116;color:#8e93a3;box-shadow:0 4px 0 #0f1116,inset 0 1px 1px rgba(255,255,255,.18)}
+.stp.beat{background:linear-gradient(180deg,#4a4f5f,#303441);color:#c7cbd8}
+.stp.on{background:linear-gradient(180deg,var(--p1),var(--p2));--p3:var(--p3);color:var(--ink);box-shadow:0 4px 0 var(--p3),0 0 12px var(--glow,transparent),inset 0 1px 1px rgba(255,255,255,.5)}
+.stp.head{outline:3px solid #fff;outline-offset:-3px}
+.stp:active{box-shadow:0 1px 0 #0f1116}
+
+/* ---------- knobs ---------- */
+.knobs{isolation:isolate;display:grid;gap:4px;background:rgba(0,0,0,.16);border:1px solid rgba(0,0,0,.18);border-radius:16px;padding:10px 4px 8px}
+.knobs.six{grid-template-columns:repeat(6,1fr)}.knobs.three{grid-template-columns:repeat(3,1fr)}
+.knob{display:flex;flex-direction:column;align-items:center;gap:3px;user-select:none;touch-action:none;outline:none}
+.knob-cap{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#525868,#1d2028 72%);border:3px solid #12141a;position:relative;cursor:ns-resize;
+  box-shadow:0 5px 8px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,255,255,.25)}
+.knob-cap::before{content:"";position:absolute;inset:-7px;border-radius:50%;z-index:-1;
+  background:conic-gradient(from 225deg,var(--kc,#ffbe2e) calc(var(--kv,0)*270deg),rgba(0,0,0,.22) 0 270deg,transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}
+.knob-dial{position:absolute;inset:0;transform:rotate(var(--ka,-135deg))}
+.knob-dial i{position:absolute;left:50%;top:3px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--kc,#ffbe2e);box-shadow:0 0 6px var(--kc,#ffbe2e)}
+.knob:focus-visible .knob-cap{outline:3px solid var(--gold);outline-offset:5px}
+.knob-lbl{font-family:var(--font-pixel);font-size:6px;margin-top:4px;letter-spacing:.3px}
+.knob-val{font-family:var(--font-pixel);font-size:6px;background:rgba(0,0,0,.82);padding:2px 4px;border-radius:3px;min-height:12px;white-space:nowrap}
+.grooves{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.strikers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;font-weight:600;color:var(--sub);text-align:center;line-height:1.3}
+
+/* ---------- side panels ---------- */
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:470px;width:100%;margin:0 auto}
+@media (min-width:900px){.side{max-width:none}}
+details.panel{background:var(--panel);border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 4px 0 var(--edge)}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px;font-family:var(--font-pixel);font-size:10px;display:flex;align-items:center;gap:10px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::before{content:"▶";font-size:8px;color:var(--gold);transition:transform .15s}
+details.panel[open]>summary::before{transform:rotate(90deg)}
+details.panel>summary .tag{margin-left:auto;font-size:7px;color:var(--dim);text-align:right}
+.pbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.fld>span{font-family:var(--font-pixel);font-size:7px;color:var(--dim)}
+select,input[type=text]{background:#0f1015;border:2px solid var(--edge);border-radius:7px;padding:9px 10px;width:100%;font-size:15px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--lime);flex:none;margin-top:1px}
+.pbtn{border:2px solid var(--edge);border-radius:7px;background:#2a2c36;padding:10px 12px;font-family:var(--font-pixel);font-size:8px;box-shadow:0 3px 0 var(--edge);line-height:1.3}
+.pbtn:active{transform:translateY(3px);box-shadow:none}
+.pbtn.go{background:var(--lime);color:#162600}
+.pbtn.armed{background:var(--coral,#ff4a36);color:#fff;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.note{font-size:13px;color:var(--dim);margin:0}
+.status{font-family:var(--font-pixel);font-size:8px;color:var(--lime);min-height:10px;line-height:1.5}
+.lib{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.libi{display:flex;gap:6px;align-items:center;background:#0f1015;border:1px solid var(--edge);border-radius:7px;padding:6px 6px 6px 10px}
+.libi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-pixel);font-size:8px}
+.libi .dt{font-size:12px;color:var(--dim);white-space:nowrap}
+.libi .pbtn{padding:8px}
+.help h3{font-family:var(--font-pixel);font-size:9px;color:var(--gold);margin:6px 0 0;font-weight:normal}
+.help ol,.help ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.help p{margin:0}
+kbd{font-family:var(--font-pixel);font-size:8px;background:#0f1015;border:1px solid var(--edge);border-radius:4px;padding:2px 5px}
+.keytable{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;align-items:center}
+.promo{background:linear-gradient(135deg,#1b1206,#0b0705);border:2px solid #FF8C2B;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 var(--edge),0 0 24px rgba(255,140,43,.18)}
+.promo .eyebrow{font-family:var(--font-pixel);font-size:7px;color:#FF8C2B;letter-spacing:1px;margin:0}
+.promo h2{font-family:var(--font-pixel);font-size:12px;line-height:1.5;margin:0;color:#fff4e6}
+.promo p{margin:0;font-size:14px;color:#e8d6c2}
+.promo a{text-decoration:none;color:inherit}
+.promo .pbtn.fif{background:#FF8C2B;color:#1b1206}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(120px);visibility:hidden;
+  background:#0f1015;border:2px solid var(--gold);color:var(--fg);padding:10px 14px;border-radius:8px;font-family:var(--font-pixel);font-size:8px;
+  transition:transform .2s,visibility .2s;z-index:50;max-width:calc(100% - 32px);text-align:center;line-height:1.6}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+.footer{font-size:12px;color:var(--dim);text-align:center}
+@media (max-width:380px){.knob-cap{width:38px;height:38px}.knob-cap::before{-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.btn{font-size:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<noscript><p>Pipe Rig needs JavaScript turned on.</p></noscript>
+<div class="wrap">
+  <main class="device" id="device" aria-label="Pipe Rig percussion machine">
+    <div class="plate">
+      <span class="bolt"></span>
+      <div class="brand"><div class="bn"><b>PIPE RIG</b><i>PVC-99</i></div><small>F PHRYGIAN WAREHOUSE PERCUSSION</small></div>
+      <div class="sp"></div>
+      <button class="mini" id="caseBtn" title="Change the case colour">CASE</button>
+      <button class="mini" id="lcdBtn" title="Change the screen colour">LCD</button>
+      <button class="mini" id="helpBtn" title="How to use">?</button>
+    </div>
+
+    <div class="bezel"><div class="lcd-wrap"><canvas id="lcd" width="192" height="108" aria-label="Rig screen. Sixteen pipes light up when they are hit."></canvas></div></div>
+
+    <div class="transport">
+      <button class="btn c-lime" id="playBtn"><span class="led" id="ledPlay" style="--lc:#a3ff12"></span><span id="playTxt">PLAY</span></button>
+      <button class="btn c-coral" id="odubBtn"><span class="led" id="ledOdub" style="--lc:#ff3b30"></span><span>OVERDUB</span></button>
+      <button class="btn c-dark" id="muteBtn" aria-pressed="false">MUTE</button>
+      <button class="btn c-dark" id="soloBtn" aria-pressed="false">SOLO</button>
+    </div>
+
+    <div class="label"><span>16 PADS: TAP TO HIT</span><button class="mini" id="panicBtn">CLEAR</button></div>
+    <div class="pads" id="pads"></div>
+
+    <div class="label"><span id="trackTitle">TRACK 09: OIL DRUM KICK</span><b>TAP STEPS</b></div>
+    <div class="steps" id="steps"></div>
+
+    <div class="label"><span>QUICK GROOVES</span></div>
+    <div class="grooves" id="grooves"></div>
+
+    <div class="label"><span>STRIKER</span><b id="strikerHint">RUBBER SLAP</b></div>
+    <div class="strikers" id="strikers"></div>
+
+    <div class="label"><span>WAREHOUSE FX RACK</span><button class="mini" id="fxReset">RESET FX</button></div>
+    <div class="knobs six" id="knobsFx"></div>
+    <div class="label"><span>SEQUENCER</span></div>
+    <div class="knobs three" id="knobsSeq"></div>
+
+    <div class="foot"><span class="bolt"></span><span>HIT PADS WITH YOUR FINGERS · KEYS 1-4 Q-R A-F Z-V ON A KEYBOARD</span><span class="bolt"></span></div>
+  </main>
+
+  <aside class="side">
+    <details class="panel" id="pLib">
+      <summary>SAVED PATTERNS<span class="tag" id="libTag">0</span></summary>
+      <div class="pbody">
+        <label class="fld"><span>PATTERN NAME</span><input type="text" id="nameIn" maxlength="24" autocomplete="off" value="WAREHOUSE PVC 01"></label>
+        <div class="row">
+          <button class="pbtn go" id="saveBtn">SAVE</button>
+          <button class="pbtn" id="expJson">BACKUP FILE</button>
+          <button class="pbtn" id="impJson">OPEN FILE</button>
+          <input type="file" id="fileIn" accept=".json,.pipe909,application/json" hidden>
+        </div>
+        <div class="lib" id="lib"></div>
+        <p class="note">Your pattern and settings autosave in this browser. Saved patterns stay in this browser only: use BACKUP FILE to keep a copy. OPEN FILE also opens old PIPE-909 project files.</p>
+      </div>
+    </details>
+
+    <details class="panel" open id="pExp">
+      <summary>EXPORT WAV<span class="tag">FOR YOUR GAME</span></summary>
+      <div class="pbody">
+        <div class="row">
+          <button class="pbtn go" id="expLoop">LOOP</button>
+          <button class="pbtn go" id="expPad">THIS PAD</button>
+          <button class="pbtn go" id="expAll">ALL PADS (.ZIP)</button>
+        </div>
+        <div class="row">
+          <label class="fld"><span>LOOP LENGTH</span><select id="expBars"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option></select></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="expSeam" checked> Seamless loop: echoes and reverb at the end wrap into the start, so it loops with no click</label>
+        <span class="status" id="expStatus"></span>
+        <p class="note">Everything on the FX rack and the striker you chose are baked into the WAV. Stereo, 44.1 kHz, 16-bit.</p>
+      </div>
+    </details>
+
+    <details class="panel help" id="pHelp">
+      <summary>HOW TO USE</summary>
+      <div class="pbody">
+        <h3>PLAY IT</h3>
+        <ol>
+          <li>Tap the pads. Orange pads are melodic PVC pipes tuned to F Phrygian, cyan are bass tubes, yellow are drums made from oil drums and buckets, pink is scrap.</li>
+          <li>The screen shows the 16 pipes. Each one lights up and shakes when it is hit.</li>
+          <li>Pick a <b>STRIKER</b>: FOAM PAD is soft and round, FLIP-FLOP is slappy, HARD STICK is bright and snappy.</li>
+          <li>Turn the knobs: CUTOFF and RESO make the acid sweep, DRIVE gets dirty, DUB ECHO and TUNNEL VERB add space.</li>
+        </ol>
+        <h3>BUILD A BEAT</h3>
+        <ol>
+          <li>Press a pad to choose its track. The 16 step buttons show that track's pattern: tap them to switch hits on and off.</li>
+          <li>Press <b>PLAY</b>. Try a quick groove first: BERLIN TUBE, SUBWAY BUSK or ACID PVC.</li>
+          <li>Turn on <b>OVERDUB</b> while it plays, then tap pads to record them into the pattern.</li>
+          <li><b>MUTE</b> and <b>SOLO</b> work on the chosen track. The TRK VOL knob sets how loud it is.</li>
+        </ol>
+        <h3>SOUNDS FOR YOUR GAME</h3>
+        <ul>
+          <li><b>Factory or sewer level music:</b> ACID PVC at 130 BPM, TUNNEL VERB up, export a seamless 4-bar loop.</li>
+          <li><b>Heavy footsteps:</b> solo the OIL DRUM KICK, drop CUTOFF, export that pad.</li>
+          <li><b>Alarms and zaps:</b> SPRING COIL and SCAFFOLD CLANG with DUB ECHO turned up.</li>
+          <li><b>A whole kit:</b> ALL PADS (.ZIP) gives you one WAV per pad.</li>
+        </ul>
+        <h3>PHONE NOTES</h3>
+        <p>Tap anywhere once to switch the sound on, then turn up your phone's volume. It plays even with the silent switch on.</p>
+        <h3>KEYBOARD SHORTCUTS</h3>
+        <div class="keytable">
+          <kbd>1-4 Q-R A-F Z-V</kbd><span>The 16 pads</span>
+          <kbd>Space</kbd><span>Play or stop</span>
+          <kbd>O</kbd><span>Overdub on or off</span>
+        </div>
+      </div>
+    </details>
+
+    <section class="promo" aria-label="Made by 3BL_Indie">
+      <p class="eyebrow">MADE BY 3BL_INDIE</p>
+      <h2>LIKE THIS? PLAY OUR GAMES</h2>
+      <p>We're a dad and twin sons making games in County Down. Our first big game, <b>Forged in Formation</b>, is coming to Steam, and there are more free music makers where this came from.</p>
+      <div class="row">
+        <a class="pbtn fif" href="https://jamesbell2021.github.io/gamesdevni-site/#wishlist" target="_blank" rel="noopener">WISHLIST ON STEAM</a>
+        <a class="pbtn" href="https://jamesbell2021.github.io/free_music_makers/" target="_blank" rel="noopener">MORE MUSIC MAKERS</a>
+      </div>
+    </section>
+    <p class="footer">An original pipe percussion machine for game sound lessons. Your patterns stay in this browser.</p>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   PIPE RIG: a plastic-pipe techno drum machine.
+   Every sound is made in code (no samples). The effects chain is built once and used
+   both live and by the WAV renderer, so exports sound exactly like the pads.
+     pad voice -> acid low-pass -> drive -> dry + dub echo + tunnel reverb -> master -> limiter -> soft clip
+   The screen animation is driven by the audio clock, not by timers, so it stays in time.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const pad2 = n => String(n).padStart(2, '0');
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+let toastT = 0;
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2400); lcdMsg(m, ms || 2400); }
+const cleanName = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z0-9 \-]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// ---------- the 16 pads ----------
+const KEYS = ['1','2','3','4','Q','W','E','R','A','S','D','F','Z','X','C','V'];
+const PADS = [
+  { name:'PVC PIPE F3',    note:'F3',  freq:174.61, type:'pvc_lead', len:.56, color:'orange',  tag:'MELODIC TUBE' },
+  { name:'PVC PIPE G#3',   note:'G#3', freq:207.65, type:'pvc_lead', len:.48, color:'orange',  tag:'MELODIC TUBE' },
+  { name:'PVC PIPE C4',    note:'C4',  freq:261.63, type:'pvc_lead', len:.40, color:'orange',  tag:'MELODIC TUBE' },
+  { name:'PVC PIPE C#4',   note:'C#4', freq:277.18, type:'pvc_lead', len:.34, color:'orange',  tag:'MELODIC TUBE' },
+  { name:'BASS TUBE F1',   note:'F1',  freq:43.65,  type:'pvc_bass', len:.96, color:'cyan',    tag:'SUB TUBE' },
+  { name:'BASS TUBE G#1',  note:'G#1', freq:51.91,  type:'pvc_bass', len:.86, color:'cyan',    tag:'SUB TUBE' },
+  { name:'SLAP PIPE A#1',  note:'A#1', freq:58.27,  type:'pvc_bass', len:.78, color:'cyan',    tag:'SLAP PIPE' },
+  { name:'SUB PIPE C2',    note:'C2',  freq:65.41,  type:'pvc_bass', len:.68, color:'cyan',    tag:'SUB PIPE' },
+  { name:'OIL DRUM KICK',  note:'SUB', freq:48,     type:'oil_kick', len:.90, color:'yellow',  tag:'STEEL DRUM' },
+  { name:'BUCKET SNARE',   note:'SNR', freq:185,    type:'bucket',   len:.62, color:'yellow',  tag:'PLASTIC TUB' },
+  { name:'PNEUMATIC HAT',  note:'CHH', freq:8500,   type:'air_ch',   len:.30, color:'yellow',  tag:'AIR VALVE' },
+  { name:'OPEN VALVE HAT', note:'OHH', freq:7200,   type:'air_oh',   len:.44, color:'yellow',  tag:'AIR RELEASE' },
+  { name:'SCAFFOLD CLANG', note:'MTL', freq:412,    type:'clang',    len:.74, color:'magenta', tag:'FM STEEL' },
+  { name:'PVC RIM CLICK',  note:'RIM', freq:980,    type:'rim',      len:.36, color:'magenta', tag:'TUBE KNOCK' },
+  { name:'CAP SHAKER',     note:'SHK', freq:5400,   type:'shaker',   len:.42, color:'magenta', tag:'BOTTLE CAPS' },
+  { name:'SPRING COIL FX', note:'ZAP', freq:320,    type:'spring',   len:.65, color:'magenta', tag:'SCRAP COIL' },
+];
+const PADCOL = { orange:'#ff5500', cyan:'#00b4d8', yellow:'#f5b800', magenta:'#e0287d' };
+const STRIKERS = [['foam', 'FOAM PAD', 'SOFT FOAM THUD'], ['rubber', 'FLIP-FLOP', 'RUBBER SLAP'], ['hard', 'HARD STICK', 'SHARP WOODEN CLICK']];
+const PADDLE = { foam:{ slapGain:.14, slapFreq:950, pitchDrop:1.14, decayMult:1.15, overtoneMult:.7 }, rubber:{ slapGain:.44, slapFreq:2150, pitchDrop:1.34, decayMult:1, overtoneMult:1 }, hard:{ slapGain:.75, slapFreq:4300, pitchDrop:1.55, decayMult:.85, overtoneMult:1.45 } };
+const LCD_THEMES = [   // the same four screens as Bit Pocket
+  { bg:'#a9bb6c', off:'#9cae61', mid:'#62803c', ink:'#1d3317' },
+  { bg:'#f3a640', off:'#e59833', mid:'#a65f17', ink:'#3b1c04' },
+  { bg:'#92d5ea', off:'#83c6dc', mid:'#3e809b', ink:'#0b2a3a' },
+  { bg:'#141f1a', off:'#1a2922', mid:'#3a7a50', ink:'#8dffb0' },
+];
+const CASES = ['steel', 'pvc', 'safety', 'blue'];
+
+// ---------- state ----------
+const blankPattern = () => Array.from({ length: 16 }, () => Array(16).fill(false));
+const S = {
+  sel:8, paddle:'rubber', playing:false, odub:false, bpm:130, swing:0,
+  fx:{ cutoff:100, reso:15, drive:15, delay:25, verb:22, master:90 },
+  pattern:blankPattern(), vol:Array(16).fill(1), mute:Array(16).fill(false), solo:Array(16).fill(false), energy:Array(16).fill(0),
+};
+const GROOVES = {
+  berlin: { label:'BERLIN TUBE', color:'cyan', name:'BERLIN TUBE 130', set(p) { [0,4,8,12].forEach(s => p[8][s] = 1); [2,6,10,14].forEach(s => p[10][s] = 1); p[11][14] = 1; [4,12].forEach(s => p[9][s] = 1);
+    [2,3,6,10,11,14].forEach(s => p[4][s] = 1); [7,15].forEach(s => p[6][s] = 1); [3,11].forEach(s => p[12][s] = 1); [1,9,13].forEach(s => p[13][s] = 1); } },
+  subway: { label:'SUBWAY BUSK', color:'yellow', name:'SUBWAY BUSK', set(p) { [0,3,6,10,12].forEach(s => p[8][s] = 1); [4,12].forEach(s => p[9][s] = 1); [0,2,4,6,8,10,12,14].forEach(s => p[14][s] = 1);
+    [0,5,10].forEach(s => p[4][s] = 1); [2,7,14].forEach(s => p[5][s] = 1); [3,8,11,15].forEach(s => p[0][s] = 1); [6,13].forEach(s => p[1][s] = 1); p[2][9] = 1; } },
+  acid: { label:'ACID PVC', color:'lime', name:'ACID PVC 303', set(p) { [0,4,8,12].forEach(s => p[8][s] = 1); [2,6,10,14].forEach(s => p[11][s] = 1); [0,2,3,5,7,8,10,12,14,15].forEach(s => p[4][s] = 1);
+    [3,11].forEach(s => p[6][s] = 1); [7,15].forEach(s => p[7][s] = 1); p[15][14] = 1; Object.assign(S.fx, { cutoff:52, reso:76, drive:45 }); } },
+};
+function loadGroove(k) {
+  const g = GROOVES[k], p = blankPattern(); g.set(p); S.pattern = p.map(r => r.map(Boolean)); $('nameIn').value = g.name;
+  renderAll(); fxChanged(); toast('LOADED: ' + g.label);
+}
+S.pattern = (() => { const p = blankPattern(); GROOVES.berlin.set(p); return p.map(r => r.map(Boolean)); })();
+const UI = (() => { const u = lsGet('piperig.ui') || {}; return { case: CASES.includes(u.case) ? u.case : 'steel', lcd: clamp((u.lcd == null ? 3 : u.lcd) | 0, 0, LCD_THEMES.length - 1) }; })();
+const saveUI = () => lsSet('piperig.ui', UI);
+
+// ---------- audio: effects chain (built live AND offline) ----------
+const driveCache = new Map();
+function satCurve(a) {
+  const key = Math.round(a * 100); if (driveCache.has(key)) return driveCache.get(key);
+  const n = 4096, c = new Float32Array(n), k = 1 + (key / 100) * 18, norm = Math.tanh(k);
+  for (let i = 0; i < n; i++) c[i] = Math.tanh((i * 2 / (n - 1) - 1) * k) / norm;
+  driveCache.set(key, c); return c;
+}
+function mkRng(seed) { let s = seed >>> 0; return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function tunnelImpulse(c) {
+  const sr = c.sampleRate, len = Math.floor(sr * 1.7), b = c.createBuffer(2, len, sr), rnd = mkRng(909);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) { const env = Math.pow(1 - i / len, 2.9), early = i < sr * .08 && i % 420 < 8 ? 1.4 : 1; d[i] = (rnd() * 2 - 1) * env * early; } }
+  return b;
+}
+const noiseBufs = new WeakMap();
+function noiseFor(c) {   // two seconds of white noise, made once per audio context
+  if (!noiseBufs.has(c)) { const b = c.createBuffer(1, Math.floor(c.sampleRate * 2), c.sampleRate), d = b.getChannelData(0), rnd = mkRng(31337); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; noiseBufs.set(c, b); }
+  return noiseBufs.get(c);
+}
+// Transparent below 0.7, smooth knee above, never passes 1.0: a busy pattern rounds off instead of crackling.
+const SOFTCLIP = (() => { const N = 2049, c = new Float32Array(N); for (let i = 0; i < N; i++) { const v = (i / (N - 1) * 2 - 1) * 2, a = Math.abs(v); c[i] = a < .7 ? v : Math.sign(v) * (.7 + .3 * Math.tanh((a - .7) / .3)); } return c; })();
+function makeChain(c, live) {
+  const n = {};
+  n.in = c.createGain();
+  n.flt = c.createBiquadFilter(); n.flt.type = 'lowpass'; n.flt.frequency.value = 14000; n.flt.Q.value = .7;
+  n.drv = c.createWaveShaper(); n.drv.oversample = '2x'; n.drv._k = -1;
+  n.dry = c.createGain(); n.dry.gain.value = .95;
+  n.dly = c.createDelay(1.5); n.dlyF = c.createBiquadFilter(); n.dlyF.type = 'bandpass'; n.dlyF.frequency.value = 1200; n.dlyF.Q.value = .9;
+  n.fb = c.createGain(); n.wet = c.createGain();
+  n.rev = c.createConvolver(); n.rev.buffer = tunnelImpulse(c); n.revWet = c.createGain();
+  n.master = c.createGain();
+  n.lim = c.createDynamicsCompressor(); n.lim.threshold.value = -9; n.lim.knee.value = 6; n.lim.ratio.value = 20; n.lim.attack.value = .002; n.lim.release.value = .12;
+  n.pre = c.createGain(); n.pre.gain.value = .5; n.clip = c.createWaveShaper(); n.clip.curve = SOFTCLIP;
+  n.in.connect(n.flt); n.flt.connect(n.drv); n.drv.connect(n.dry); n.dry.connect(n.master);
+  n.drv.connect(n.dly); n.dly.connect(n.dlyF); n.dlyF.connect(n.fb); n.fb.connect(n.dly); n.dlyF.connect(n.wet); n.wet.connect(n.master);
+  n.drv.connect(n.rev); n.rev.connect(n.revWet); n.revWet.connect(n.master);
+  n.master.connect(n.lim); n.lim.connect(n.pre); n.pre.connect(n.clip);
+  if (live) { n.an = c.createAnalyser(); n.an.fftSize = 512; n.an.smoothingTimeConstant = .7; n.clip.connect(n.an); n.an.connect(c.destination); } else n.clip.connect(c.destination);
+  return n;
+}
+function fxParams(c, n, live) {
+  const F = S.fx, set = live ? (p, v) => p.setTargetAtTime(v, c.currentTime, .02) : (p, v) => { p.value = v; };
+  set(n.flt.frequency, 120 * Math.pow(14000 / 120, F.cutoff / 100)); set(n.flt.Q, .7 + F.reso / 100 * 15.3);
+  const k = Math.round(F.drive); if (k !== n.drv._k) { n.drv._k = k; n.drv.curve = satCurve(F.drive / 100); }
+  const d = F.delay / 100;
+  set(n.dly.delayTime, (60 / S.bpm) * .75); set(n.wet.gain, d * .65); set(n.fb.gain, .18 + d * .52);
+  set(n.revWet.gain, F.verb / 100 * .75); set(n.master.gain, F.master / 100 * .9);
+}
+
+// ---------- audio: the pipe, drum and scrap voices ----------
+// One hit of any pad. `ck` remembers the open hat so a closed hat can cut it off, like a real hi-hat.
+function triggerVoice(c, dest, noise, i, t, paddle, gainMult, ck) {
+  const pad = PADS[i], P = PADDLE[paddle] || PADDLE.rubber;
+  const out = c.createGain(); out.gain.setValueAtTime(gainMult, t); out.connect(dest);
+  const osc = (type, f) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); return o; };
+  const env = (v, end, dur) => { const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(end || .001, t + dur); return g; };
+  const bpf = (f, q) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.setValueAtTime(f, t); b.Q.setValueAtTime(q, t); return b; };
+  const nz = (dur) => { const s = c.createBufferSource(); s.buffer = noise; s.start(t); s.stop(t + dur); return s; };
+  switch (pad.type) {
+    case 'pvc_lead': case 'pvc_bass': {   // a tuned plastic tube: an air-column tone, an overblown third harmonic, and the striker slap
+      const bass = pad.type === 'pvc_bass', dur = (bass ? .54 : .40) * P.decayMult, f0 = pad.freq;
+      const o1 = osc(bass ? 'triangle' : 'sine', f0 * P.pitchDrop); o1.frequency.exponentialRampToValueAtTime(f0, t + .042);
+      const o2 = osc('sine', f0 * 2.98 * P.pitchDrop); o2.frequency.exponentialRampToValueAtTime(f0 * 2.98, t + .03);
+      const ot = env((bass ? .22 : .28) * P.overtoneMult, .001, dur * .45);
+      const tube = c.createBiquadFilter(); tube.type = 'peaking'; tube.frequency.setValueAtTime(f0 * 2, t); tube.Q.setValueAtTime(3.2, t); tube.gain.setValueAtTime(6.8, t);
+      const body = c.createGain(); body.gain.setValueAtTime(.001, t); body.gain.linearRampToValueAtTime(bass ? .92 : .78, t + .004); body.gain.exponentialRampToValueAtTime(.0008, t + dur);
+      o1.connect(tube); o2.connect(ot); ot.connect(tube); tube.connect(body); body.connect(out);
+      o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02);
+      const slap = nz(.035).connect(bpf(P.slapFreq, 2.4)); slap.connect(env(P.slapGain, .001, .028)).connect(out);
+      break; }
+    case 'oil_kick': {
+      const o = osc('sine', 165); o.frequency.exponentialRampToValueAtTime(46, t + .065); o.frequency.exponentialRampToValueAtTime(36, t + .42);
+      const ck2 = osc('triangle', 420); ck2.frequency.exponentialRampToValueAtTime(65, t + .022);
+      const kg = env(1.05, .001, .46); o.connect(kg); ck2.connect(env(.55, .001, .025)).connect(kg); kg.connect(out);
+      o.start(t); ck2.start(t); o.stop(t + .48); ck2.stop(t + .03); break; }
+    case 'bucket': {
+      const sh = osc('triangle', 290); sh.frequency.exponentialRampToValueAtTime(145, t + .09); sh.connect(env(.65, .001, .16)).connect(out);
+      nz(.24).connect(bpf(1850, 1.1)).connect(env(.75, .001, .22)).connect(out); sh.start(t); sh.stop(t + .18); break; }
+    case 'air_ch': case 'air_oh': {
+      const open = pad.type === 'air_oh', dur = open ? .34 : .075, hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(6400, t);
+      const e = env(open ? .52 : .48, .001, dur); nz(dur + .01).connect(hp); hp.connect(bpf(9800, 1.8)).connect(e); e.connect(out);
+      if (open) ck.open = { g: out, t0: t }; else if (ck.open && ck.open.t0 <= t) { try { ck.open.g.gain.cancelScheduledValues(t); ck.open.g.gain.setTargetAtTime(0, t, .004); } catch (err) {} ck.open = null; }
+      break; }
+    case 'clang': {   // inharmonic FM: a struck scaffold pole
+      const car = osc('sine', 412), mod = osc('sine', 412 * 2.756), mg = c.createGain(); mg.gain.setValueAtTime(680, t); mg.gain.exponentialRampToValueAtTime(12, t + .26);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(env(.58, .001, .36)).connect(out); car.start(t); mod.start(t); car.stop(t + .38); mod.stop(t + .38); break; }
+    case 'rim': {
+      const o = osc('triangle', 1180); o.frequency.exponentialRampToValueAtTime(490, t + .025); o.connect(bpf(1450, 4.5)).connect(env(.75, .001, .055)).connect(out); o.start(t); o.stop(t + .06); break; }
+    case 'shaker': {
+      const e = c.createGain(); e.gain.setValueAtTime(.01, t); e.gain.linearRampToValueAtTime(.52, t + .022); e.gain.exponentialRampToValueAtTime(.001, t + .11);
+      nz(.12).connect(bpf(5600, 2.6)).connect(e); e.connect(out); break; }
+    default: {   // spring coil: a falling saw with a fast wobble
+      const o = osc('sawtooth', 980); o.frequency.exponentialRampToValueAtTime(115, t + .24);
+      const lfo = osc('sine', 42), lg = c.createGain(); lg.gain.setValueAtTime(140, t); lfo.connect(lg); lg.connect(o.frequency);
+      o.connect(bpf(1200, 5)).connect(env(.45, .001, .28)).connect(out); o.start(t); lfo.start(t); o.stop(t + .3); lfo.stop(t + .3); }
+  }
+  return out;
+}
+
+// ---------- audio: live engine ----------
+let ctx = null, L = null; const liveCk = {};
+function ensureAudio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('This browser has no Web Audio'); return false; }
+    try { ctx = new AC({ latencyHint:'interactive' }); } catch (e) { toast('Audio could not start'); return false; }
+    L = makeChain(ctx, true); fxParams(ctx, L, true);
+  }
+  if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+  return true;
+}
+const audible = i => S.solo.some(Boolean) ? S.solo[i] : !S.mute[i];
+let lastHit = '', flip = 0, lastStep = null, mascot = 0;
+function tapPad(i) {
+  if (!ensureAudio()) return;
+  S.sel = i; triggerVoice(ctx, L.in, noiseFor(ctx), i, ctx.currentTime + .002, S.paddle, S.vol[i], liveCk);
+  S.energy[i] = 1; lastHit = PADS[i].name; flip ^= 1; mascot = 1;
+  if (S.odub && S.playing && lastStep) {   // record into the step the music is on (or the next one, if you are late)
+    let s = lastStep.s; if (ctx.currentTime - lastStep.t > stepLen(s) / 2) s = (s + 1) % 16;
+    S.pattern[i][s] = true; dirty();
+  }
+  renderAll();
+}
+
+// ---------- the sequencer ----------
+let seqTimer = 0, nextT = 0, stepIdx = 0, curStep = -1; const visQ = [];
+const stepLen = s => { const sd = 60 / S.bpm / 4, sw = S.swing / 100 * .5; return s % 2 === 0 ? sd * (1 + sw) : sd * (1 - sw); };
+function startSeq() {
+  if (!ensureAudio()) return;
+  S.playing = true; stepIdx = 0; visQ.length = 0; nextT = ctx.currentTime + .05; seqTick(); seqTimer = setInterval(seqTick, 22); renderTransport();
+}
+function stopSeq() { S.playing = false; clearInterval(seqTimer); seqTimer = 0; visQ.length = 0; curStep = -1; lastStep = null; renderTransport(); renderSteps(); }
+function seqTick() {
+  if (nextT < ctx.currentTime - .1) nextT = ctx.currentTime + .05;               // woke up after a long pause: don't play a burst of old steps
+  while (nextT < ctx.currentTime + .1) {
+    const s = stepIdx, hits = [];
+    for (let p = 0; p < 16; p++) if (S.pattern[p][s] && audible(p)) { triggerVoice(ctx, L.in, noiseFor(ctx), p, nextT, S.paddle, S.vol[p], liveCk); hits.push(p); }
+    visQ.push({ t:nextT, s, hits }); nextT += stepLen(s); stepIdx = (stepIdx + 1) % 16;
+  }
+}
+
+// ---------- WAV export (offline renderer, same chain and same voices) ----------
+function newOffline(ch, len, sr) { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; return new O(ch, len, sr); }
+const tailSec = () => (S.fx.delay > 3 || S.fx.verb > 3) ? clamp(.5 + Math.max(S.fx.delay, S.fx.verb) / 100 * 2.7, .5, 3.2) : .25;
+async function renderPad(i) {
+  const sr = 44100, total = .75 + tailSec(), off = newOffline(2, Math.ceil(total * sr), sr), n = makeChain(off, false); fxParams(off, n, false);
+  triggerVoice(off, n.in, noiseFor(off), i, .01, S.paddle, S.vol[i], {}); return off.startRendering();
+}
+async function renderLoop(bars, seamless) {
+  const sr = 44100, steps = 16 * bars; let loopDur = 0; for (let k = 0; k < steps; k++) loopDur += stepLen(k % 16);
+  const passes = seamless ? 2 : 1, total = loopDur * passes + (seamless ? 0 : tailSec());
+  const off = newOffline(2, Math.ceil(total * sr), sr), n = makeChain(off, false); fxParams(off, n, false); const ck = {}, nb = noiseFor(off);
+  for (let ps = 0; ps < passes; ps++) { let t = ps * loopDur;
+    for (let k = 0; k < steps; k++) { const s = k % 16; for (let p = 0; p < 16; p++) if (S.pattern[p][s] && audible(p)) triggerVoice(off, n.in, nb, p, t, S.paddle, S.vol[p], ck); t += stepLen(s); } }
+  return { buf: await off.startRendering(), loopDur, sr };
+}
+function wavBlob(buf, trimTail, from, count) {
+  const A = buf.getChannelData(0), B = buf.numberOfChannels > 1 ? buf.getChannelData(1) : A, f0 = from || 0;
+  let end = count != null ? f0 + count : buf.length, pk = 0;
+  for (let i = f0; i < end; i++) { const a = Math.abs(A[i]), b = Math.abs(B[i]); if (a > pk) pk = a; if (b > pk) pk = b; }
+  if (pk < 1e-4) return null;
+  if (trimTail) for (let i = end - 1; i > f0; i--) if (Math.abs(A[i]) > .0015 || Math.abs(B[i]) > .0015) { end = Math.min(end, i + Math.round(.05 * buf.sampleRate)); break; }
+  const n = end - f0, gain = .92 / pk, dv = new DataView(new ArrayBuffer(44 + n * 4)), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, buf.sampleRate, true); dv.setUint32(28, buf.sampleRate * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * 4, true);
+  let o = 44; for (let i = 0; i < n; i++) { for (const ch of [A, B]) { const s = clamp(ch[f0 + i] * gain, -1, 1); dv.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2; } }
+  return new Blob([dv], { type:'audio/wav' });
+}
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pipe-rig';
+async function exportPad() {
+  const st = $('expStatus'); if (!ensureAudio()) return; st.textContent = 'RENDERING...';
+  try { const blob = wavBlob(await renderPad(S.sel), true); if (!blob) { st.textContent = 'SILENT. NOTHING TO EXPORT'; return; }
+    st.textContent = (blob.size / 1024).toFixed(0) + ' KB'; await offerFile('pipe-rig-' + slug(PADS[S.sel].name) + '-' + S.paddle + '.wav', blob); }
+  catch (e) { console.error(e); st.textContent = 'EXPORT FAILED'; }
+}
+async function exportLoop() {
+  const bars = +$('expBars').value, seam = $('expSeam').checked, st = $('expStatus'); if (!ensureAudio()) return;
+  if (!S.pattern.some((r, p) => audible(p) && r.some(Boolean))) { st.textContent = 'NO STEPS YET. MAKE A PATTERN'; return; }
+  st.textContent = 'RENDERING...';
+  try { const r = await renderLoop(bars, seam), frames = Math.round(r.loopDur * r.sr);
+    const blob = seam ? wavBlob(r.buf, false, frames, frames) : wavBlob(r.buf, true);       // seamless keeps the second pass: it already holds the first pass's tails
+    if (!blob) { st.textContent = 'SILENT. NOTHING TO EXPORT'; return; }
+    st.textContent = (blob.size / 1048576).toFixed(2) + ' MB · ' + r.loopDur.toFixed(1) + 'S'; await offerFile('pipe-rig-' + slug($('nameIn').value) + '-' + S.bpm + 'bpm-' + bars + 'bar.wav', blob); }
+  catch (e) { console.error(e); st.textContent = 'EXPORT FAILED'; }
+}
+async function exportAll() {
+  const st = $('expStatus'); if (!ensureAudio()) return; const files = [];
+  try { for (let i = 0; i < 16; i++) { st.textContent = 'RENDERING ' + (i + 1) + '/16...'; const blob = wavBlob(await renderPad(i), true); if (blob) files.push({ name:'pipe-rig-' + pad2(i + 1) + '-' + slug(PADS[i].name) + '.wav', blob }); }
+    const zip = await zipMany(files); st.textContent = files.length + ' WAVS · ' + (zip.size / 1048576).toFixed(1) + ' MB'; await offerFile('pipe-rig-all-pads.zip', zip); }
+  catch (e) { console.error(e); st.textContent = 'EXPORT FAILED'; }
+}
+let downloadsCap = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloadsCap = d; }, () => {}); } catch (e) {}
+async function offerFile(name, blob) {
+  if (downloadsCap) {   // the claude.ai preview refuses .wav downloads, so wrap a single file in a zip there
+    try { if (/\.(wav|json)$/i.test(name)) { blob = await zipMany([{ name, blob }]); name = name.replace(/\.(wav|json)$/i, '.zip'); } await downloadsCap.save({ filename:name, data:blob }); toast('Saved ' + name); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Download cancelled' : 'Downloads are blocked here. Use the web page version.'); } return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Downloaded ' + name);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function zipMany(files) {
+  const enc = new TextEncoder(), parts = [], cds = []; let off = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), nm = enc.encode(f.name); let crc = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) crc = CRC[(crc ^ data[i]) & 255] ^ (crc >>> 8); crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+    const cd = new DataView(new ArrayBuffer(46)); cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(14, 33, true); cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, off, true);
+    parts.push(lh, nm, data); cds.push(cd, nm); off += 30 + nm.length + data.length;
+  }
+  let cdLen = 0; for (const x of cds) { parts.push(x); cdLen += x.byteLength; }
+  const ed = new DataView(new ArrayBuffer(22)); ed.setUint32(0, 0x06054b50, true); ed.setUint16(8, files.length, true); ed.setUint16(10, files.length, true); ed.setUint32(12, cdLen, true); ed.setUint32(16, off, true); parts.push(ed);
+  return new Blob(parts, { type:'application/zip' });
+}
+
+// ---------- saving: autosave, a named library, and backup files ----------
+const LS_AUTO = 'piperig.auto', LS_LIB = 'piperig.library';
+function snapshot(name) { return { app:'PIPE-RIG', version:3, name, savedAt:new Date().toISOString(), bpm:S.bpm, swing:S.swing, paddleType:S.paddle, fx:Object.assign({}, S.fx), pattern:S.pattern.map(r => r.slice()), trackVol:S.vol.slice(), trackMute:S.mute.slice(), trackSolo:S.solo.slice() }; }
+function applySnapshot(d) {   // also reads old PIPE-909 project files; never trust what is in a file
+  if (!d || typeof d !== 'object' || !Array.isArray(d.pattern) || d.pattern.length !== 16) return false;
+  const num = (v, a, b, def) => (typeof v === 'number' && isFinite(v)) ? clamp(v, a, b) : def;
+  S.bpm = Math.round(num(d.bpm, 90, 165, 130)); S.swing = Math.round(num(d.swing, 0, 60, 0)); S.paddle = PADDLE[d.paddleType] ? d.paddleType : 'rubber';
+  const f = d.fx || {}; for (const k of Object.keys(S.fx)) S.fx[k] = Math.round(num(f[k], 0, 100, S.fx[k]));
+  S.pattern = d.pattern.map(r => Array.from({ length: 16 }, (_, i) => !!(Array.isArray(r) && r[i])));
+  const arr = (a, fn, def) => Array.from({ length: 16 }, (_, i) => Array.isArray(a) ? fn(a[i]) : def);
+  S.vol = arr(d.trackVol, v => num(v, 0, 1.2, 1), 1); S.mute = arr(d.trackMute, Boolean, false); S.solo = arr(d.trackSolo, Boolean, false);
+  if (d.name || d.projectName) $('nameIn').value = cleanName(d.name || d.projectName, 24) || 'PIPE RIG';
+  if (ctx && L) fxParams(ctx, L, true);
+  return true;
+}
+let saveT = 0;
+function dirty() { clearTimeout(saveT); saveT = setTimeout(flushSave, 600); }
+function flushSave() { clearTimeout(saveT); saveT = 0; lsSet(LS_AUTO, snapshot(cleanName($('nameIn').value, 24))); }
+window.addEventListener('pagehide', () => { if (saveT) flushSave(); });
+const getLib = () => { const l = lsGet(LS_LIB); return l && typeof l === 'object' ? l : {}; };
+function renderLib() {
+  const lib = getLib(), names = Object.keys(lib).sort((a, b) => (lib[b].saved || 0) - (lib[a].saved || 0)), host = $('lib'); host.textContent = ''; $('libTag').textContent = String(names.length);
+  if (!names.length) { host.append(h('p', 'note', 'No saved patterns yet. Name your pattern and press SAVE.')); return; }
+  names.forEach(n => {
+    const row = h('div', 'libi'), lo = h('button', 'pbtn', 'LOAD'), del = h('button', 'pbtn', 'DEL');
+    row.append(h('span', 'nm', n), h('span', 'dt', new Date(lib[n].saved || 0).toLocaleDateString(undefined, { day:'numeric', month:'short' })), lo, del);
+    lo.addEventListener('click', () => { if (applySnapshot(lib[n].data)) { dirty(); renderAll(); toast('LOADED "' + n + '"'); } else toast('THAT PATTERN COULD NOT BE READ'); });
+    del.addEventListener('click', () => armed(del, 'SURE?', () => { const l = getLib(); delete l[n]; lsSet(LS_LIB, l); renderLib(); }));
+    host.append(row);
+  });
+}
+function armed(btn, label, fn) {   // two-tap confirm: confirm() is unavailable in some embeds
+  if (btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = btn.dataset.l; fn(); return; }
+  btn.dataset.l = btn.textContent; btn.textContent = label; btn.classList.add('armed');
+  setTimeout(() => { if (btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = btn.dataset.l; } }, 2500);
+}
+$('saveBtn').addEventListener('click', () => {
+  const name = cleanName($('nameIn').value, 24) || 'PIPE RIG'; $('nameIn').value = name; const lib = getLib(); lib[name] = { saved:Date.now(), data:snapshot(name) };
+  if (lsSet(LS_LIB, lib)) { toast('SAVED "' + name + '"'); renderLib(); } else toast('THIS BROWSER BLOCKED SAVING. USE BACKUP FILE');
+});
+$('expJson').addEventListener('click', () => offerFile(slug($('nameIn').value) + '.pipe-rig.json', new Blob([JSON.stringify(snapshot(cleanName($('nameIn').value, 24)))], { type:'application/json' })));
+$('impJson').addEventListener('click', () => $('fileIn').click());
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { if (!applySnapshot(JSON.parse(await f.text()))) throw new Error('bad'); dirty(); renderAll(); toast('OPENED "' + f.name + '"'); } catch (err) { toast('THAT FILE IS NOT A PIPE RIG PATTERN'); }
+});
+
+// ---------- pads, steps and the rest of the controls ----------
+const padEls = KEYS.map((k, i) => {
+  const btn = h('button', 'pad c-' + PADS[i].color), top = h('span', 'top'), num = h('span', null, pad2(i + 1)), kh = h('span', 'kh', k), main = h('span', 'main', PADS[i].name), sub = h('span', 'sub', PADS[i].tag);
+  top.append(num, kh); btn.append(top, main, sub); btn.setAttribute('aria-label', PADS[i].name);
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); tapPad(i); btn.classList.add('is-pressed'); setTimeout(() => btn.classList.remove('is-pressed'), 110); });
+  btn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tapPad(i); } });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  $('pads').append(btn); return btn;
+});
+const stepEls = Array.from({ length: 16 }, (_, i) => {
+  const b = h('button', 'stp' + (i % 4 === 0 ? ' beat' : ''), String(i + 1)); b.setAttribute('aria-label', 'Step ' + (i + 1));
+  b.addEventListener('click', () => { S.pattern[S.sel][i] = !S.pattern[S.sel][i]; if (S.pattern[S.sel][i] && ensureAudio() && !S.playing) triggerVoice(ctx, L.in, noiseFor(ctx), S.sel, ctx.currentTime + .002, S.paddle, S.vol[S.sel], liveCk); dirty(); renderSteps(); });
+  $('steps').append(b); return b;
+});
+function renderPads() {
+  padEls.forEach((b, i) => { const cls = 'pad c-' + PADS[i].color + (S.sel === i ? ' sel' : '') + (!audible(i) ? ' muted' : '') + (S.solo[i] ? ' solo' : ''); if (b.className.replace(' is-pressed', '') !== cls) b.className = cls; });
+}
+function renderSteps() {
+  const c = PADS[S.sel].color; const row = S.pattern[S.sel];
+  stepEls.forEach((b, i) => {
+    const cls = 'stp c-' + c + (i % 4 === 0 ? ' beat' : '') + (row[i] ? ' on' : '') + (S.playing && curStep === i ? ' head' : '');
+    if (b.className !== cls) b.className = cls; b.style.setProperty('--glow', PADCOL[c] + '99'); b.setAttribute('aria-pressed', String(row[i]));
+  });
+  $('trackTitle').textContent = 'TRACK ' + pad2(S.sel + 1) + ': ' + PADS[S.sel].name;
+}
+function renderTransport() {
+  $('playTxt').textContent = S.playing ? 'STOP' : 'PLAY'; $('ledPlay').classList.toggle('on', S.playing); $('ledOdub').classList.toggle('on', S.odub);
+  $('odubBtn').style.outline = S.odub ? '3px solid #fff' : ''; $('odubBtn').style.outlineOffset = '-3px';
+  $('muteBtn').className = 'btn ' + (S.mute[S.sel] ? 'c-coral' : 'c-dark'); $('soloBtn').className = 'btn ' + (S.solo[S.sel] ? 'c-yellow' : 'c-dark');
+  $('muteBtn').setAttribute('aria-pressed', String(S.mute[S.sel])); $('soloBtn').setAttribute('aria-pressed', String(S.solo[S.sel]));
+}
+function renderStrikers() { strikerEls.forEach(([k, b]) => { b.className = 'btn ' + (S.paddle === k ? 'c-orange' : 'c-dark'); b.setAttribute('aria-pressed', String(S.paddle === k)); }); $('strikerHint').textContent = STRIKERS.find(s => s[0] === S.paddle)[2]; }
+function renderAll() { renderTransport(); renderPads(); renderSteps(); renderStrikers(); knobs.forEach(k => k.upd()); }
+const strikerEls = STRIKERS.map(([k, label]) => { const b = h('button', 'btn c-dark', label); b.addEventListener('click', () => { S.paddle = k; ensureAudio(); dirty(); renderStrikers(); tapPad(S.sel); }); $('strikers').append(b); return [k, b]; });
+Object.keys(GROOVES).forEach(k => { const g = GROOVES[k], b = h('button', 'btn c-' + g.color, g.label); b.addEventListener('click', () => { ensureAudio(); loadGroove(k); }); $('grooves').append(b); });
+{ const b = h('button', 'btn c-dark', 'CLEAR'); b.addEventListener('click', () => { S.pattern = blankPattern(); dirty(); renderSteps(); toast('PATTERN CLEARED'); }); $('grooves').append(b); }
+$('playBtn').addEventListener('click', () => S.playing ? stopSeq() : startSeq());
+$('odubBtn').addEventListener('click', () => { S.odub = !S.odub; renderTransport(); toast(S.odub ? 'OVERDUB ON: TAP PADS WHILE IT PLAYS' : 'OVERDUB OFF'); });
+$('muteBtn').addEventListener('click', () => { S.mute[S.sel] = !S.mute[S.sel]; dirty(); renderTransport(); renderPads(); });
+$('soloBtn').addEventListener('click', () => { S.solo[S.sel] = !S.solo[S.sel]; dirty(); renderTransport(); renderPads(); });
+$('panicBtn').addEventListener('click', () => { S.pattern[S.sel].fill(false); dirty(); renderSteps(); toast('CLEARED TRACK ' + pad2(S.sel + 1)); });
+$('fxReset').addEventListener('click', () => { Object.assign(S.fx, { cutoff:100, reso:15, drive:15, delay:25, verb:22, master:90 }); fxChanged(); knobs.forEach(k => k.upd()); toast('FX RESET'); });
+$('helpBtn').addEventListener('click', () => { const d = $('pHelp'); d.open = true; d.scrollIntoView({ behavior:'smooth', block:'start' }); });
+function renderCase() { const el = $('device'); CASES.forEach(c => el.classList.toggle('case-' + c, c === UI.case)); }
+$('caseBtn').addEventListener('click', () => { UI.case = CASES[(CASES.indexOf(UI.case) + 1) % CASES.length]; saveUI(); renderCase(); });
+$('lcdBtn').addEventListener('click', () => { UI.lcd = (UI.lcd + 1) % LCD_THEMES.length; saveUI(); });
+$('nameIn').addEventListener('input', dirty);
+$('expLoop').addEventListener('click', exportLoop); $('expPad').addEventListener('click', exportPad); $('expAll').addEventListener('click', exportAll);
+
+function makeKnob(host, d) {
+  const el = h('div', 'knob'); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', d.label);
+  const cap = h('div', 'knob-cap'), dial = h('div', 'knob-dial'); dial.append(h('i')); cap.append(dial); cap.style.setProperty('--kc', d.color);
+  const val = h('div', 'knob-val'); val.style.color = d.color; el.append(cap, h('div', 'knob-lbl', d.label), val);
+  const upd = () => { const v = d.get(), r = (v - d.min) / (d.max - d.min); cap.style.setProperty('--ka', (-135 + 270 * r) + 'deg'); cap.style.setProperty('--kv', r); val.textContent = d.fmt(v); el.setAttribute('aria-valuetext', d.fmt(v)); };
+  const set = v => { v = clamp(Math.round(v / d.step) * d.step, d.min, d.max); if (v !== d.get()) d.set(v); upd(); };
+  let sy = 0, sv = 0, drag = false;
+  cap.addEventListener('pointerdown', e => { ensureAudio(); cap.setPointerCapture(e.pointerId); drag = true; sy = e.clientY; sv = d.get(); e.preventDefault(); });
+  cap.addEventListener('pointermove', e => { if (drag) set(sv + (sy - e.clientY) / 150 * (d.max - d.min)); });
+  const end = () => { drag = false; }; cap.addEventListener('pointerup', end); cap.addEventListener('pointercancel', end);
+  cap.addEventListener('dblclick', () => set(d.def));
+  el.addEventListener('keydown', e => { const s = d.step * 2; if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(d.get() + s); e.preventDefault(); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(d.get() - s); e.preventDefault(); } });
+  host.append(el); upd(); return { upd };
+}
+function fxChanged() { if (ctx && L) fxParams(ctx, L, true); dirty(); }
+const fxSet = k => v => { S.fx[k] = v; fxChanged(); };
+const hz = v => { const f = 120 * Math.pow(14000 / 120, v / 100); return f >= 1000 ? (f / 1000).toFixed(1) + 'K' : Math.round(f) + 'HZ'; };
+const knobs = [
+  makeKnob($('knobsFx'), { label:'CUTOFF', min:0, max:100, step:1, def:100, color:'#00e5ff', get:() => S.fx.cutoff, set:fxSet('cutoff'), fmt:hz }),
+  makeKnob($('knobsFx'), { label:'RESO', min:0, max:100, step:1, def:15, color:'#a3ff12', get:() => S.fx.reso, set:fxSet('reso'), fmt:v => 'Q' + (.7 + v / 100 * 15.3).toFixed(1) }),
+  makeKnob($('knobsFx'), { label:'DRIVE', min:0, max:100, step:1, def:15, color:'#ff5500', get:() => S.fx.drive, set:fxSet('drive'), fmt:v => v + '%' }),
+  makeKnob($('knobsFx'), { label:'ECHO', min:0, max:100, step:1, def:25, color:'#ffb800', get:() => S.fx.delay, set:fxSet('delay'), fmt:v => v + '%' }),
+  makeKnob($('knobsFx'), { label:'VERB', min:0, max:100, step:1, def:22, color:'#ff2a85', get:() => S.fx.verb, set:fxSet('verb'), fmt:v => v + '%' }),
+  makeKnob($('knobsFx'), { label:'MASTER', min:0, max:100, step:1, def:90, color:'#ffffff', get:() => S.fx.master, set:fxSet('master'), fmt:v => v + '%' }),
+  makeKnob($('knobsSeq'), { label:'BPM', min:90, max:165, step:1, def:130, color:'#ffb800', get:() => S.bpm, set:v => { S.bpm = v; fxChanged(); }, fmt:v => String(v) }),
+  makeKnob($('knobsSeq'), { label:'SWING', min:0, max:60, step:1, def:0, color:'#00e5ff', get:() => S.swing, set:v => { S.swing = v; dirty(); }, fmt:v => v + '%' }),
+  makeKnob($('knobsSeq'), { label:'TRK VOL', min:0, max:120, step:1, def:100, color:'#a3ff12', get:() => Math.round(S.vol[S.sel] * 100), set:v => { S.vol[S.sel] = v / 100; dirty(); }, fmt:v => v + '%' }),
+];
+document.addEventListener('keydown', e => {
+  const t = e.target; if (t && t.closest && t.closest('input,select,textarea')) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space') { if (t && t.closest && t.closest('button')) return; e.preventDefault(); S.playing ? stopSeq() : startSeq(); return; }
+  const k = e.key.toUpperCase();
+  if (k === 'O') { S.odub = !S.odub; renderTransport(); return; }
+  const i = KEYS.indexOf(k); if (i >= 0) { e.preventDefault(); tapPad(i); const b = padEls[i]; b.classList.add('is-pressed'); setTimeout(() => b.classList.remove('is-pressed'), 110); }
+});
+
+// ---------- the LCD: 192 x 108 pixels, drawn with a hand-made 3x5 font ----------
+const FONT = {
+  '0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[7,1,7,4,7],'3':[7,1,3,1,7],'4':[5,5,7,1,1],'5':[7,4,7,1,7],'6':[7,4,7,5,7],'7':[7,1,1,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,7],
+  'A':[2,5,7,5,5],'B':[6,5,6,5,6],'C':[3,4,4,4,3],'D':[6,5,5,5,6],'E':[7,4,6,4,7],'F':[7,4,6,4,4],'G':[3,4,5,5,3],'H':[5,5,7,5,5],'I':[7,2,2,2,7],'J':[1,1,1,5,2],
+  'K':[5,5,6,5,5],'L':[4,4,4,4,7],'M':[5,7,7,5,5],'N':[6,5,5,5,5],'O':[2,5,5,5,2],'P':[6,5,6,4,4],'Q':[2,5,5,6,3],'R':[6,5,6,5,5],'S':[3,4,2,1,6],'T':[7,2,2,2,2],
+  'U':[5,5,5,5,7],'V':[5,5,5,5,2],'W':[5,5,7,7,5],'X':[5,5,2,5,5],'Y':[5,5,2,2,2],'Z':[7,1,2,4,7],' ':[0,0,0,0,0],'#':[5,7,5,7,5],'-':[0,0,7,0,0],'+':[0,2,7,2,0],
+  '/':[1,1,2,4,4],':':[0,2,0,2,0],'.':[0,0,0,0,2],',':[0,0,0,2,4],'>':[4,6,7,6,4],'<':[1,3,7,3,1],'%':[5,1,2,4,5],'!':[2,2,2,0,2],'?':[7,1,3,0,2],'=':[0,7,0,7,0],
+  '_':[0,0,0,0,7],'|':[2,2,2,2,2],'*':[0,7,7,7,0],'(':[1,2,2,2,1],')':[4,2,2,2,4],'[':[3,2,2,2,3],']':[6,2,2,2,6],"'":[2,2,0,0,0],'"':[5,5,0,0,0],'~':[0,5,2,0,0],
+};
+const BOT = [   // an original 12x12 bucket-head drummer: sticks up / sticks down
+  ['..XXXXXXXX..','.XXXXXXXXXX.','.XX.XXXX.XX.','.XXXXXXXXXX.','..XXXXXXXX..','..XXXXXXXX..','X.XXXXXXXX.X','X..XXXXXX..X','X...XXXX...X','.....XX.....','....X..X....','...XX..XX...'],
+  ['..XXXXXXXX..','.XXXXXXXXXX.','.XX.XXXX.XX.','.XXXXXXXXXX.','..XXXXXXXX..','..XXXXXXXX..','..XXXXXXXX..','.X.XXXXXX.X.','X..XXXXXX..X','X....XX....X','....X..X....','...XX..XX...'],
+];
+const lcd = $('lcd'), g = lcd.getContext('2d');
+function box(x, y, w, hh, col) { g.fillStyle = col; g.fillRect(x, y, w, hh); }
+function txt(x, y, s, col) {
+  g.fillStyle = col; s = String(s).toUpperCase();
+  for (const ch of s) { const gl = FONT[ch] || FONT['?']; for (let r = 0; r < 5; r++) for (let b = 0; b < 3; b++) if (gl[r] & (4 >> b)) g.fillRect(x + b, y + r, 1, 1); x += 4; }
+  return x;
+}
+let msg = '', msgUntil = 0; function lcdMsg(m, ms) { msg = String(m).slice(0, 38); msgUntil = performance.now() + (ms || 2400); }
+const lvBuf = new Uint8Array(512), binBuf = new Uint8Array(256); let lastNow = 0;
+function drawLCD(now, dt) {
+  const th = LCD_THEMES[UI.lcd], pad = PADS[S.sel], blink = Math.floor(now / 320) % 2 === 0;
+  box(0, 0, 192, 108, th.bg);
+  box(0, 0, 192, 9, th.ink); txt(2, 2, 'T' + pad2(S.sel + 1) + ' ' + pad.name.slice(0, 14), th.bg);
+  if (S.odub && blink) { box(100, 2, 5, 5, th.bg); txt(107, 2, 'ODB', th.bg); }
+  txt(192 - 4 * (String(S.bpm).length + 3) - 2, 2, S.bpm + 'BPM', th.bg);
+  // the pipe array: sixteen pipes hang from the top, each as long as its pad's pipe, and shake and fill when hit
+  if (L) { L.an.getByteFrequencyData(binBuf); for (let i = 0; i < 48; i++) { const bh = Math.round(binBuf[i + 1] / 255 * 44); if (bh > 0) box(2 + i * 3, 58 - bh, 2, bh, th.off); } }
+  for (let i = 0; i < 16; i++) {
+    const p = PADS[i], e = S.energy[i]; S.energy[i] *= Math.pow(.86, dt * 60);
+    const x = 2 + i * 9 + (e > .06 ? Math.round(Math.sin(now * .09 + i) * e * 1.4) : 0), ph = 10 + Math.round(p.len * 34), lit = e > .1, dim = !audible(i);
+    box(x, 11, 7, ph, lit ? th.ink : th.mid);                                       // the pipe wall
+    if (!lit) box(x + 1, 11, 5, ph - 1, th.bg);                                     // hollow when idle
+    if (!lit && !dim) { box(x + 1, 11, 1, ph - 1, th.off); }
+    if (dim) for (let y = 12; y < 11 + ph; y += 3) box(x + 2, y, 3, 1, th.mid);     // muted pipes are dotted
+    box(x - 1, 11 + ph, 9, 3, lit ? th.bg : th.ink); box(x - 1, 11 + ph, 9, 1, th.ink);   // the open end
+    if (i === S.sel) { box(x + 1, 11 + ph + 5, 5, 2, th.ink); }
+  }
+  // the bucket drummer and the level meter react to whatever is coming out
+  let level = 0; if (L) { L.an.getByteTimeDomainData(lvBuf); for (let i = 0; i < lvBuf.length; i++) { const a = Math.abs(lvBuf[i] - 128); if (a > level) level = a; } level /= 128; }
+  mascot = Math.max(level * 1.7, mascot * Math.pow(.9, dt * 60));
+  const sp = BOT[flip], hop = Math.round(Math.min(1, mascot) * 5), ox = 153, oy = 30 - hop;
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) if (sp[r][c] === 'X') box(ox + c * 2, oy + r * 2, 2, 2, th.ink);
+  box(ox - 1 + hop, 55, 26 - hop * 2, 1, th.mid);
+  box(148, 10, 1, 50, th.mid);
+  const lit = Math.min(12, Math.round(Math.min(1, mascot) * 12)); for (let i = 0; i < 12; i++) box(181, 55 - i * 4, 9, 3, i < lit ? th.ink : th.off);
+  box(0, 60, 192, 1, th.mid);
+  // the selected track's 16 steps
+  txt(1, 63, 'ST', th.ink); const row = S.pattern[S.sel];
+  for (let s = 0; s < 16; s++) {
+    const x = 14 + s * 11, on = row[s], hot = S.playing && curStep === s;
+    if (hot) box(x - 1, 62, 11, 9, th.mid);
+    if (on) box(x, 63, 9, 7, hot ? th.bg : th.ink); else { box(x + 4, 66, 1, 1, th.ink); if (s % 4 === 0) box(x + 3, 66, 3, 1, th.ink); }
+  }
+  box(0, 72, 192, 1, th.mid);
+  const F = S.fx;
+  txt(2, 75, 'CUT ' + hz(F.cutoff) + ' Q' + (.7 + F.reso / 100 * 15.3).toFixed(1) + ' DRV ' + F.drive, th.ink);
+  [['FOAM', S.paddle === 'foam'], ['FLIP', S.paddle === 'rubber'], ['HARD', S.paddle === 'hard'], ['MUTE', S.mute[S.sel]], ['SOLO', S.solo[S.sel]]].forEach(([n, on], i) => {
+    const x = 2 + i * 22; if (on) { box(x - 1, 81, 19, 7, th.ink); txt(x, 82, n, th.bg); } else txt(x, 82, n, th.mid); });
+  txt(2, 91, 'ECH ' + F.delay + ' VRB ' + F.verb + ' MST ' + F.master + ' SWG ' + S.swing, th.ink); txt(150, 91, 'V' + Math.round(S.vol[S.sel] * 100), th.ink);
+  box(0, 98, 192, 1, th.mid);
+  const soundOn = ctx && ctx.state === 'running';
+  txt(2, 101, now < msgUntil ? msg : !soundOn ? 'TAP A PAD TO SWITCH SOUND ON' : lastHit ? 'HIT ' + lastHit : 'TAP THE PADS TO HIT THE PIPES', th.ink);
+  const beat = S.playing && curStep >= 0 ? curStep >> 2 : -1; for (let b = 0; b < 4; b++) box(160 + b * 8, 100, 6, 6, b === beat ? th.ink : th.off);
+}
+function frame(now) {
+  const dt = Math.min(.1, (now - lastNow) / 1000 || 0); lastNow = now;
+  if (S.playing && ctx) { let ch = false; while (visQ.length && visQ[0].t <= ctx.currentTime) { const v = visQ.shift(); curStep = v.s; lastStep = { t:v.t, s:v.s }; ch = true;
+    if (v.hits.length) { v.hits.forEach(p => { S.energy[p] = 1; }); lastHit = PADS[v.hits[0]].name + (v.hits.length > 1 ? ' +' + (v.hits.length - 1) : ''); flip ^= 1; mascot = 1; } } if (ch) renderSteps(); }
+  drawLCD(now, dt); requestAnimationFrame(frame);
+}
+
+// ---------- iPhone / iPad sound fixes ----------
+// 1. iOS mutes Web Audio when the ring/silent switch is on silent. Marking the page as media
+//    "playback" (plus a silent looping <audio> for older iOS) makes it play like a music app.
+// 2. iOS only lets a page start sound inside touchend/click, so we wake the audio on every release.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let silentEl = null;
+function iosPlaybackMode() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!IS_IOS) return;
+  try {
+    if (!silentEl) { const n = 4000, ab = new ArrayBuffer(44 + n), dv = new DataView(ab), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); str(36, 'data'); dv.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) dv.setUint8(44 + i, 128);
+      silentEl = document.createElement('audio'); silentEl.setAttribute('playsinline', ''); silentEl.loop = true; silentEl.src = URL.createObjectURL(new Blob([ab], { type:'audio/wav' })); }
+    if (silentEl.paused) { const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+function wakeAudio() { iosPlaybackMode(); ensureAudio(); }
+['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wakeAudio, { passive:true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+
+// ---------- start ----------
+{ const a = lsGet(LS_AUTO); if (a) applySnapshot(a); }
+renderCase(); renderLib(); renderAll();
+requestAnimationFrame(frame);
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
