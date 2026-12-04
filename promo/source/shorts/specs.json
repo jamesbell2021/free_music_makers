@@ -93,7 +93,7 @@
    ]
   },
   "end": {
-   "h": "FREE \u00b7 NO INSTALL",
+   "h": "FREE · NO INSTALL",
    "dur": 2.4,
    "sfx": [
     [
@@ -340,6 +340,26 @@
   },
   "end": {
    "h": "100% FREE",
+   "dur": 2.4
+  }
+ },
+ "pipe": {
+  "color": "#ff8a00",
+  "hook": {
+   "n": "WEIRD TECHNO",
+   "h": "DRUMS MADE|OF PIPES?",
+   "p": "Play a free drum machine on plastic tubes",
+   "dur": 1.8
+  },
+  "tool": {
+   "slug": "pipe-rig",
+   "n": "FREE TOOL",
+   "t": "PIPE RIG",
+   "s": "Techno from plastic pipes",
+   "dur": 13.6
+  },
+  "end": {
+   "h": "FREE · NO INSTALL",
    "dur": 2.4
   }
  }

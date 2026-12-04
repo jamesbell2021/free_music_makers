@@ -150,3 +150,48 @@ Draw one character, press ANIMATE, get 12 animations (idle, walk, run, jump, cli
 https://jamesbell2021.github.io/gamesdevni-site/spriteforge/
 
 #gamedev #pixelart #indiedev
+
+
+---
+
+# Pipe Rig (tiktok-7-pipe-rig.mp4, 18 s)
+
+Bio link for this one: https://jamesbell2021.github.io/free_music_makers/pipe-rig/
+
+## TikTok
+
+Drums made of PIPES? 🔧🎛️
+
+Pipe Rig is a weird, free techno drum machine you play on plastic tubes, oil drums and scrap metal. Tap the 16 pads, load a groove, then twist the acid filter and dub echo. Export a looping WAV for your game.
+
+Works on your phone. No sign-up. Nothing to install.
+
+Link in bio 🔗
+
+#techno #drummachine #beatmaking #musicproducer #gamedev #indiedev #acid #warehouse #godotengine #gamemusic #weirdtech #learnontiktok
+
+## Instagram
+
+Drums made of pipes? 🔧 Pipe Rig is a free techno drum machine you play on plastic PVC tubes, oil drums and scrap metal.
+
+16 pads tuned to F Phrygian, a 16-step sequencer, three strikers (foam, flip-flop, hard stick), and a warehouse FX rack: acid filter, drive, dub echo and tunnel reverb. Save your patterns, then export a seamless looping WAV, a single pad, or all 16 pads as a zip for Godot and Unreal.
+
+We built it for our games students. It runs on your phone with nothing to install and no sign-up.
+
+Made by 3BL_Indie, a dad and twin sons making games in County Down.
+
+🔗 Link in bio
+
+#techno #drummachine #beatmaking #musicproducer #gamedev #indiedev #indiegame #acidhouse #godot #madewithgodot #gamemusic #northernireland
+
+## X (Twitter)
+
+### Single post (255 characters)
+
+Made a techno drum machine out of plastic pipes, oil drums and scrap metal 🔧
+
+16 pads, a step sequencer, acid filter, dub echo and tunnel reverb. Free, works on your phone, exports WAVs for your games.
+
+https://jamesbell2021.github.io/free_music_makers/pipe-rig/
+
+#gamedev #techno #indiedev
