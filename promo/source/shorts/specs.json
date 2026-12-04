@@ -47,7 +47,7 @@
      "i": 1
     },
     {
-     "at": 4.0,
+     "at": 4,
      "do": "scare",
      "k": "scare"
     },
@@ -168,7 +168,7 @@
      "k": "powerup"
     },
     {
-     "at": 5.0,
+     "at": 5,
      "do": "caption",
      "t": "HIT RANDOM",
      "s": "...for a brand-new sound"
@@ -265,7 +265,7 @@
      "i": 3
     },
     {
-     "at": 5.0,
+     "at": 5,
      "do": "theme"
     },
     {
@@ -362,5 +362,27 @@
    "h": "FREE · NO INSTALL",
    "dur": 2.4
   }
+ },
+ "sugar": {
+  "color": "#ff4fa3",
+  "hook": {
+   "n": "NEW WORD GAME",
+   "h": "GUESS THE|SWEET WORD",
+   "p": "Claire's Sugar Spell. Free to play.",
+   "dur": 1.8
+  },
+  "tool": {
+   "n": "FREE GAME",
+   "t": "SUGAR SPELL",
+   "s": "A sweet 5-letter word game",
+   "dur": 22.15
+  },
+  "end": {
+   "h": "CLAIRE'S|SUGAR SPELL",
+   "e": "A free word game.|3 lives. No sign-up.",
+   "u": "jamesbell2021.github.io|/gamesdevni-site/silly/sugar-spell",
+   "dur": 2.6
+  },
+  "fps": 25
  }
 }

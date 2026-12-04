@@ -65,11 +65,11 @@ if (mode === 'title') {
     <p class="pop d2">${q.get('p') || ''}</p></div>`;
 } else if (mode === 'end') {
   document.body.innerHTML = `<div class="card">
-    <h1 class="pop">${q.get('h') || '100% FREE'}</h1>
-    <p class="pop d1">Export looping WAVs for<br>Godot &amp; Unreal</p>
+    <h1 class="pop">${(q.get('h') || '100% FREE').split('|').join('<br>')}</h1>
+    <p class="pop d1">${q.get('e') ? q.get('e').split('|').join('<br>') : 'Export looping WAVs for<br>Godot &amp; Unreal'}</p>
     <p class="pill pop d2 blink">▶ LINK IN BIO</p>
     <div class="studio pop d3">MADE BY 3BL_INDIE</div>
-    <div class="url pop d4">jamesbell2021.github.io<br>/free_music_makers</div></div>`;
+    <div class="url pop d4">${q.get('u') ? q.get('u').split('|').join('<br>') : 'jamesbell2021.github.io<br>/free_music_makers'}</div></div>`;
 } else {
   document.body.innerHTML = `<div class="cap"><div class="n">${q.get('n') || ''}</div><h1>${q.get('t') || ''}</h1><p>${q.get('s') || ''}</p></div>
     <div class="frame" id="frame"><iframe id="tool" src="${q.get('src')}"></iframe></div><div class="flash" id="flash"></div>`;

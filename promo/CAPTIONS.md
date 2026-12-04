@@ -195,3 +195,48 @@ Made a techno drum machine out of plastic pipes, oil drums and scrap metal 🔧
 https://jamesbell2021.github.io/free_music_makers/pipe-rig/
 
 #gamedev #techno #indiedev
+
+
+---
+
+# Claire's Sugar Spell (tiktok-8-sugar-spell.mp4, 27 s)
+
+Bio link for this one: https://jamesbell2021.github.io/gamesdevni-site/silly/sugar-spell/
+
+## TikTok
+
+Can you guess the sweet word? 🍬
+
+Claire's Sugar Spell is a free 5-letter word game with three hearts, candy sparkles, a Christmas peppermint mode (switches on by itself in December 🎄) and a diet cola mode with bubbles 🥤
+
+Works on your phone. No sign-up. Nothing to install.
+
+Link in bio 🔗
+
+#wordgame #puzzlegame #browsergame #freegame #cozygame #christmas #candy #indiedev #gamedev #mobilegame #wordpuzzle #learnontiktok
+
+## Instagram
+
+Guess the sweet word! 🍬 Claire's Sugar Spell is a free 5-letter word game you play on your phone.
+
+You get three hearts. The first two guesses are free, then every wrong word costs a heart, and solving the word refills them and grows your streak. Pop-bubble sounds, sparkly bursts and a little tune play as you go (music has its own on/off button).
+
+Three looks: pink candy, Christmas peppermint (it switches on by itself every December) and a fizzy diet cola mode with bubbles.
+
+Made by 3BL_Indie, a dad and twin sons making games in County Down.
+
+🔗 Link in bio
+
+#wordgame #puzzlegame #browsergame #freegame #cozygame #indiedev #indiegame #christmas #candy #gamedev #mobilegame #northernireland
+
+## X (Twitter)
+
+### Single post (257 characters)
+
+Can you guess the sweet word? 🍬
+
+Claire's Sugar Spell is a free 5-letter word game with three hearts, candy sparkles, a Christmas peppermint mode and a diet cola mode with bubbles. Works on your phone.
+
+https://jamesbell2021.github.io/gamesdevni-site/silly/sugar-spell/
+
+#wordgame #indiedev #gamedev
