@@ -106,3 +106,47 @@ Cover tip: pick the first second (the big hook text) as the cover on each one.
 Play a theremin on your phone 🛸 Astro Theremin makes 1950s sci-fi sounds with one finger: eerie swoops, flying saucers, growling monsters. Record it and export the WAV for your game. Free, no install. Link in bio 🔗
 
 #gamedev #theremin #scifi #retrofuturism #indiedev #soundeffects #synth #godot #gamedevtips #spacemusic
+
+---
+
+# SpriteForge (tiktok-6-spriteforge.mp4, 27 s)
+
+Bio link for this one: https://jamesbell2021.github.io/gamesdevni-site/spriteforge/
+
+## TikTok
+
+Draw ONE pixel hero. Get TWELVE animations. 🎮✨
+
+SpriteForge is a free pixel sprite animator we made for our games students. Draw a character (or pick a starter), press ANIMATE, and it builds idle, walk, run, jump, climb, attack and more. Then test it in a playable level and export a sprite sheet + JSON + Godot 4 file.
+
+Works on your phone. No sign-up. Nothing to install.
+
+Link in bio 🔗
+
+#pixelart #gamedev #indiedev #godotengine #spriteanimation #8bit #gamedevelopment #retrogaming #learnontiktok #pixelartist
+
+## Instagram
+
+Draw one pixel hero. Get twelve animations. 🎮
+
+We built SpriteForge for our games students and now it's free for everyone. Draw a character on a 16, 24 or 32 pixel grid, or start from one of 14 characters (heroes, Christmas and Halloween), press ANIMATE and it makes IDLE, WALK, RUN, JUMP, FALL, CLIMB, CROUCH, DASH, CAST, ATTACK, HIT and DEAD for you.
+
+Try it out in the TEST PLAY level with a ladder, switch the backdrop, then export a sprite sheet PNG, an atlas JSON and a ready-made Godot 4 SpriteFrames file. Touch drawing, undo, mirror mode, onion skin and PNG import. Runs on your phone with nothing to install.
+
+Made by 3BL_Indie, a dad and twin sons making games in County Down.
+
+🔗 Link in bio
+
+#gamedev #indiedev #indiegame #pixelart #spriteanimation #godot #madewithgodot #8bit #retrogaming #gamedevelopment #pixelartist #northernireland
+
+## X (Twitter)
+
+### Single post
+
+We made a free pixel sprite animator for our games students 🎮
+
+Draw one character, press ANIMATE, get 12 animations (idle, walk, run, jump, climb, attack...). Test it in a playable level, export a sprite sheet + Godot 4 file. Works on your phone.
+
+https://jamesbell2021.github.io/gamesdevni-site/spriteforge/
+
+#gamedev #pixelart #indiedev
