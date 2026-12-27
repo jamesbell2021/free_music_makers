@@ -200,5 +200,7 @@ works offline, and plays even with the silent switch on.
 - **Songs:** WATCH plays a song while notes fall onto the keys and the keys light up. LEARN waits for you to press each red key. Speed 50 to 125%.
   Built in are five originals in an 80s style and four public-domain tunes. Add more in `SONGS_SRC` (the format is explained above it).
 - **LOAD MIDI FILE:** any `.mid` file lights up the keys the same way. The last three loaded songs are remembered on the phone.
+- **REC:** tapes everything you hear (keys, band, songs, echo) and saves a 16-bit stereo WAV, up to 5 minutes. Silence before the first note is cut and the level is brought up to just under full.
+  On a phone it opens the share sheet (Save to Files); on a computer it downloads. The WAV button reopens the last take until the app is closed.
 - **No chart songs are included.** A song is copyrighted even when the app is free and not for sale, so only add music you wrote or that is in the public domain.
 - **After editing:** phones pick up a new `index.html` by themselves. If you change a font or icon, raise the number in `CACHE` in `sw.js`.

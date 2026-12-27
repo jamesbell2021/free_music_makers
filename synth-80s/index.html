@@ -31,6 +31,7 @@
     BAND          the clock that runs the drums, auto band and arpeggiator
     KEYBOARD      the on-screen keys, touch handling, key lights
     SONGS         the built-in songs, the song text format, MIDI import, WATCH / LEARN modes
+    RECORDER      tapes what you hear and saves it as a WAV
     SCREEN        the neon sunset and the falling notes
 
   ADD A SONG: add a line to SONGS_SRC (see the format above it). Notes are like C4/1 (note/beats), R/1 is a rest.
@@ -101,7 +102,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .big{font-family:var(--font-pixel);font-size:9px;padding:12px 10px;border-radius:10px;border:2px solid var(--cyan);background:#0b2f3a;color:#fff}
 
 /* stage (neon sunset + falling notes) */
-#stage{flex:1;min-height:40px;position:relative;margin:6px 0 0;overflow:hidden}
+#stage{flex:1;min-height:52px;position:relative;margin:6px 0 0;overflow:hidden}
 #viz{position:absolute;inset:0;width:100%;height:100%;display:block}
 #chordName{position:absolute;left:0;right:0;top:58px;text-align:center;font-family:"Abril Fatface",Georgia,serif;font-size:34px;color:#fff1e6;text-shadow:0 0 10px var(--pink),0 0 26px var(--pink),0 0 50px #a00012;pointer-events:none;opacity:0;transition:opacity .3s}
 #chordName.on{opacity:1}
@@ -115,8 +116,20 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #osd{position:absolute;left:12px;bottom:8px;font-family:VT323,monospace;font-size:19px;letter-spacing:1px;color:#e9ffe9;text-shadow:2px 0 #ff2a3a99,-2px 0 #41d3e399;pointer-events:none;z-index:3;white-space:pre}
 #prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff18;z-index:3}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan))}
-#toast{position:absolute;left:50%;bottom:12px;transform:translate(-50%,10px);max-width:92%;padding:8px 12px;border-radius:9px;background:#000d;border:2px solid var(--amber);font-family:var(--font-pixel);font-size:8px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6}
+#toast{position:absolute;left:50%;bottom:58px;transform:translate(-50%,10px);max-width:92%;padding:8px 12px;border-radius:9px;background:#000d;border:2px solid var(--amber);font-family:var(--font-pixel);font-size:8px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+#recBox{position:absolute;right:10px;bottom:9px;display:flex;gap:7px;z-index:4}
+#recBox button{font-family:VT323,monospace;font-size:21px;line-height:1;height:40px;padding:0 11px;border-radius:9px;border:2px solid var(--pink);background:#1a0a10e6;color:#fff1e6;white-space:nowrap;letter-spacing:1px}
+#btnTake[hidden]{display:none}
+#recBox #btnTake{border-color:var(--cyan)}
+#btnRec i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pink);margin-right:7px;box-shadow:0 0 8px var(--pink)}
+#recBox #btnRec.on{background:var(--pink);color:#1a0306;box-shadow:0 0 18px var(--pink)}
+#btnRec.on i{background:#fff;box-shadow:none;border-radius:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#takeAudio{width:100%;height:44px;margin:0 0 10px}
+.card .fn{font-family:VT323,monospace;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.big.alt{background:transparent;border-color:#7a2233}
 
 /* keyboard */
 #kbBar{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px}
@@ -177,8 +190,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media (orientation:landscape){
   header{height:38px}
   #tabs button{padding:7px 2px}
-  .panel{height:120px}
-  #panelWrap{max-height:124px}
+  .panel{height:100px}
+  #panelWrap{max-height:104px}
   #kb{height:clamp(96px,30dvh,170px)}
   #kbBar{padding:2px 10px}
   #stage{margin:2px 0 0}
@@ -261,6 +274,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div id="chordName"></div>
     <div id="hud"><div class="t" id="hudT"></div><button id="hudBack" type="button" aria-label="Restart">&#9198;</button><button id="hudPlay" class="go" type="button" aria-label="Play or pause">&#9654;</button><button id="hudStop" type="button" aria-label="Close song">&#10005;</button></div>
     <div id="osd"></div>
+    <div id="recBox"><button id="btnTake" type="button" hidden aria-label="Open your last recording">WAV</button><button id="btnRec" type="button" aria-pressed="false" aria-label="Record as WAV"><i></i><span>REC</span></button></div>
     <div id="prog"><i></i></div>
     <div id="toast" role="status"></div>
   </div>
@@ -854,6 +868,86 @@ function saveImports() { const small = IMPORTS.slice(0, 3).map(s => ({ id: s.id,
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 /* ================================================================
+   RECORDER: tapes everything you hear (keys, band, songs, drums, echo) and saves it as a WAV
+   Stereo, 16-bit, at the phone's own rate (48 kHz on an iPhone). It taps the sound before the VOLUME slider,
+   so a quiet phone still makes a full-level file.
+   ================================================================ */
+const REC_MAX = 300;   // seconds. Five minutes is about 57 MB, which is as much as a phone should hold in memory
+const Rec = { node: null, ready: null, on: false, busy: false, chunks: [], frames: 0, peak: 0, onEnd: null, take: null, timer: 0 };
+// Runs on the audio thread, so a busy screen can't put gaps in the recording. Samples are stored at half level to leave headroom.
+const REC_WORKLET = `registerProcessor('nk-rec', class extends AudioWorkletProcessor {
+  constructor() { super(); this.on = false; this.b = new Int16Array(8192); this.i = 0; this.pk = 0;
+    this.port.onmessage = e => { if (e.data) { this.on = true; this.i = 0; this.pk = 0; } else { this.flush(); this.on = false; this.port.postMessage({ end: 1 }); } }; }
+  flush() { if (this.i) { const c = this.b.slice(0, this.i); this.port.postMessage({ c, pk: this.pk }, [c.buffer]); this.i = 0; } }
+  process(ins) { if (!this.on) return true; const a = ins[0], L = a && a[0], R = a && (a[1] || a[0]);
+    for (let k = 0; k < 128; k++) { const l = L ? L[k] : 0, r = R ? R[k] : 0; this.pk = Math.max(this.pk, Math.abs(l), Math.abs(r));
+      this.b[this.i++] = Math.max(-32768, Math.min(32767, l * 16384)); this.b[this.i++] = Math.max(-32768, Math.min(32767, r * 16384)); if (this.i === this.b.length) this.flush(); }
+    return true; } });`;
+function recMsg(d) { if (d.c) { Rec.chunks.push(d.c); Rec.frames += d.c.length / 2; Rec.peak = Math.max(Rec.peak, d.pk); } if (d.end && Rec.onEnd) { const f = Rec.onEnd; Rec.onEnd = null; f(); } }
+function recSetup() {   // called once, when the synth is powered on
+  if (Rec.ready) return Rec.ready; const mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  const old = () => {   // for browsers without AudioWorklet
+    const sp = ctx.createScriptProcessor(4096, 2, 2); let on = false;
+    sp.onaudioprocess = e => { if (!on) return; const L = e.inputBuffer.getChannelData(0), R = e.inputBuffer.getChannelData(1), c = new Int16Array(L.length * 2); let pk = 0; for (let i = 0; i < L.length; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); c[i * 2] = clamp(L[i] * 16384, -32768, 32767); c[i * 2 + 1] = clamp(R[i] * 16384, -32768, 32767); } recMsg({ c, pk }); };
+    A.comp.connect(sp); sp.connect(mute); Rec.node = { send(v) { on = v; if (!v) recMsg({ end: 1 }); } }; };
+  Rec.ready = (async () => {
+    try {
+      if (!ctx.audioWorklet || !window.AudioWorkletNode) throw 0;
+      const url = URL.createObjectURL(new Blob([REC_WORKLET], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      const n = new AudioWorkletNode(ctx, 'nk-rec', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit' });
+      n.port.onmessage = e => recMsg(e.data); A.comp.connect(n); n.connect(mute); Rec.node = { send: v => n.port.postMessage(v) };
+    } catch (e) { old(); }
+  })();
+  return Rec.ready;
+}
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function recUi() { const b = $('btnRec'); b.classList.toggle('on', Rec.on); b.setAttribute('aria-pressed', Rec.on); b.setAttribute('aria-label', Rec.on ? 'Stop recording' : 'Record as WAV'); b.lastChild.textContent = Rec.on ? mmss(Rec.frames / ctx.sampleRate) : 'REC'; $('btnTake').hidden = Rec.on || !Rec.take; }
+async function recStart() {
+  if (Rec.on || Rec.busy) return; Rec.busy = true; initAudio(); if (ctx.state !== 'running') ctx.resume(); await recSetup();
+  Rec.chunks = []; Rec.frames = 0; Rec.peak = 0; Rec.on = true; Rec.busy = false; Rec.node.send(true); recUi();
+  clearInterval(Rec.timer); Rec.timer = setInterval(() => { recUi(); if (Rec.frames / ctx.sampleRate >= REC_MAX) { recStop(); toast('5 MINUTES IS THE LIMIT'); } }, 250);
+}
+async function recStop() {
+  if (!Rec.on || Rec.busy) return; Rec.busy = true; clearInterval(Rec.timer);
+  // a sleeping audio thread may never answer, so don't wait for it for ever
+  await new Promise(ok => { Rec.onEnd = ok; Rec.node.send(false); setTimeout(ok, 700); }); Rec.onEnd = null; Rec.on = false; Rec.busy = false;
+  const wav = recWav(); Rec.chunks = [];
+  if (!wav) { recUi(); toast('NOTHING TO SAVE: PLAY SOMETHING WHILE IT RECORDS', 3500); return; }
+  if (Rec.take) URL.revokeObjectURL(Rec.take.url);
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), what = SP.active ? SP.song.title : NOTE_NAMES[S.key].replace('#', 'sharp') + ' ' + scaleDef().name;
+  const name = 'neon-keys-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.wav';
+  Rec.take = { blob: wav.blob, url: URL.createObjectURL(wav.blob), name, secs: wav.secs }; recUi(); takeSheet();
+}
+/* Join the pieces, cut the silence before the first note, bring the loudest moment up to just under full level, fade the very end. */
+function recWav() {
+  const sr = ctx.sampleRate, n = Rec.frames, src = new Int16Array(n * 2); let o = 0; Rec.chunks.forEach(c => { src.set(c, o); o += c.length; });
+  if (Rec.peak < .002) return null;
+  let a = 0; while (a < src.length && Math.abs(src[a]) < 24) a++; a = Math.max(0, (a >> 1) - Math.round(sr * .01));
+  const len = n - a; if (len < sr * .1) return null;
+  const g = Math.min(8, .89 / Rec.peak) * 2, fo = Math.min(len, Math.round(sr * .04)), buf = new ArrayBuffer(44 + len * 4), d = new DataView(buf), out = new Int16Array(buf, 44), w = (p, s) => { for (let i = 0; i < s.length; i++) d.setUint8(p + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); d.setUint32(4, 36 + len * 4, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 2, true); d.setUint32(24, sr, true); d.setUint32(28, sr * 4, true); d.setUint16(32, 4, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, len * 4, true);
+  for (let i = 0; i < len; i++) { const f = i > len - fo ? (len - i) / fo : 1, j = (a + i) * 2; out[i * 2] = clamp(Math.round(src[j] * g * f), -32768, 32767); out[i * 2 + 1] = clamp(Math.round(src[j + 1] * g * f), -32768, 32767); }
+  return { blob: new Blob([buf], { type: 'audio/wav' }), secs: len / sr };
+}
+function takeSheet() {
+  const t = Rec.take; if (!t) return; const mb = t.blob.size / 1048576;
+  openSheet('<h2>YOUR RECORDING</h2><audio id="takeAudio" controls playsinline src="' + t.url + '"></audio><p class="fn">' + escapeHtml(t.name) + '<br>' + mmss(t.secs) + ', ' + (mb < 10 ? mb.toFixed(1) : Math.round(mb)) + ' MB, stereo WAV</p>' +
+    '<button class="big" id="takeSave" type="button">SAVE WAV</button><button class="big alt" id="takeClose" type="button">KEEP PLAYING</button>' +
+    '<p style="font-size:12px;opacity:.85;margin-top:12px">On an iPhone, choose <b>Save to Files</b>. The WAV button brings this recording back until you make another or close the app.</p>');
+  $('takeAudio').addEventListener('play', () => { if (bandOn) setBand(false); songPause(); releaseAll(); });
+  $('takeSave').addEventListener('click', takeSave); $('takeClose').addEventListener('click', closeSheet);
+}
+/* Phones get the share sheet (Save to Files, AirDrop, Messages). It also works from the Home Screen app, where plain downloads often don't. */
+async function takeSave() {
+  const t = Rec.take; if (!t) return; const file = new File([t.blob], t.name, { type: 'audio/wav' });
+  let can = false; try { can = matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) {}
+  if (can) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = t.url; a.download = t.name; document.body.appendChild(a); a.click(); a.remove(); toast('SAVED ' + t.name.toUpperCase(), 3000);
+}
+$('btnRec').addEventListener('click', () => Rec.on ? recStop() : recStart()); $('btnTake').addEventListener('click', takeSheet);
+document.addEventListener('visibilitychange', () => { if (document.hidden && Rec.on) recStop(); });   // iOS stops the sound when you leave, so finish the take there
+
+/* ================================================================
    SCREEN: dark storm sky, a string of note lights, the falling notes
    ================================================================ */
 const BULB_COL = ['#ff2a3a', '#ffb347', '#41d3e3', '#b84dff', '#ff7ac8', '#8dff5a', '#ff6a2a', '#4d7cff', '#ffe14d', '#2affd5', '#ff3df0', '#ffe6cf'];
@@ -1029,7 +1123,7 @@ function helpSheet() {
     '<h3>AUTO ASSIST (ASSIST tab)</h3><ul><li>Pick a <b>KEY</b> and <b>SCALE</b>. Stick to the dotted keys and it always sounds good.</li><li><b>SNAP TO KEY</b> fixes wrong notes for you.</li><li><b>ONE-FINGER CHORDS</b> play a full chord from one key.</li><li>Press <b>BAND</b> at the top: drums, bass, pad and arpeggio play in the key you picked.</li></ul>' +
     '<h3>SONGS (SONGS tab)</h3><ul><li><b>WATCH</b>: the song plays and the keys light up as notes fall.</li><li><b>LEARN</b>: the song waits. Press the red key and it moves on.</li><li><b>LOAD MIDI FILE</b>: any .mid file from your Files app lights up the keys too.</li></ul>' +
     '<p style="font-size:12px;opacity:.8">The built-in songs are original or public domain. Chart hits are protected by copyright even in a free app, so they are not included. Use MIDI files you already have.</p>' +
-    '<h3>ON YOUR iPHONE</h3><p>Tap the Share button in Safari, then <b>Add to Home Screen</b>. It opens full screen and works offline.</p><button class="big" id="sheetOk" type="button">GOT IT</button>');
+    '<h3>RECORD A WAV</h3><p>Tap <b>REC</b> and play. It tapes everything you hear: your keys, the band and songs. Tap it again to stop, listen back, then <b>SAVE WAV</b>.</p><h3>ON YOUR iPHONE</h3><p>Tap the Share button in Safari, then <b>Add to Home Screen</b>. It opens full screen and works offline.</p><button class="big" id="sheetOk" type="button">GOT IT</button>');
   $('sheetOk').addEventListener('click', () => { closeSheet(); S.helped = true; save(); });
 }
 /* A one-second silent sound keeps iOS in "playback" mode, so the ring/silent switch does not mute the synth. */
@@ -1039,7 +1133,7 @@ function powerOn() {
   try { const a = new Audio(silentWav()); a.loop = true; a.volume = .01; a.setAttribute('playsinline', ''); a.play().catch(() => {}); window.__keepAlive = a; } catch (e) {}
   initAudio(); const p = ctx.resume(); if (p && p.catch) p.catch(() => {});
   const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .05);
-  $('power').hidden = true; if (!S.helped) helpSheet(); ctx.onstatechange = () => { /* iOS can interrupt audio (calls, Siri). The next touch resumes it. */ };
+  recSetup(); $('power').hidden = true; if (!S.helped) helpSheet(); ctx.onstatechange = () => { /* iOS can interrupt audio (calls, Siri). The next touch resumes it. */ };
 }
 
 /* ================================================================
@@ -1061,7 +1155,7 @@ if (innerWidth > innerHeight) $('panelWrap').classList.add('shut');
 requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // handy for testing and for tinkering from the browser console
-window.NK = { S, SP, KB, press, release, releaseAll, setBand, openSong, getSong, parseMidi, parseMelody, midiToSong, playNote, snapToScale, chordFromDegree, chordName, degreeOf, get ctx() { return ctx; }, get A() { return A; }, get bandOn() { return bandOn; }, get curChord() { return curChord; }, arpHeld, LC, powerOn, buildKeyboard, learnPress, songBeat, loadMidiFile, SONG_DEFS, IMPORTS, get clock() { return Clock; }, get voices() { return voices; }, fitKeyboard, getSongIds: () => SONG_DEFS.map(d => d.def.id) };
+window.NK = { Rec, S, SP, KB, press, release, releaseAll, setBand, openSong, getSong, parseMidi, parseMelody, midiToSong, playNote, snapToScale, chordFromDegree, chordName, degreeOf, get ctx() { return ctx; }, get A() { return A; }, get bandOn() { return bandOn; }, get curChord() { return curChord; }, arpHeld, LC, powerOn, buildKeyboard, learnPress, songBeat, loadMidiFile, SONG_DEFS, IMPORTS, get clock() { return Clock; }, get voices() { return voices; }, fitKeyboard, getSongIds: () => SONG_DEFS.map(d => d.def.id) };
 </script>
 </body>
 </html>
