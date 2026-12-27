@@ -201,4 +201,4 @@ works offline, and plays even with the silent switch on.
   Built in are five originals in an 80s style and four public-domain tunes. Add more in `SONGS_SRC` (the format is explained above it).
 - **LOAD MIDI FILE:** any `.mid` file lights up the keys the same way. The last three loaded songs are remembered on the phone.
 - **No chart songs are included.** A song is copyrighted even when the app is free and not for sale, so only add music you wrote or that is in the public domain.
-- **After editing:** change `CACHE` in `sw.js` (for example to `neonkeys-2`) so phones fetch the new version.
+- **After editing:** phones pick up a new `index.html` by themselves. If you change a font or icon, raise the number in `CACHE` in `sw.js`.

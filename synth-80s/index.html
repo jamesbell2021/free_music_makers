@@ -65,9 +65,9 @@ header{flex:none;height:46px;display:flex;align-items:center;gap:8px;padding:0 1
 .sp{flex:1}
 .chip{font-family:var(--font-pixel);font-size:8px;padding:8px 9px;border-radius:8px;border:2px solid #5a1a26;background:#1b0a10;color:var(--cyan);white-space:nowrap}
 .chip b{color:#fff;font-weight:400}
-#btnBand{font-family:var(--font-pixel);font-size:9px;padding:9px 11px;border-radius:9px;border:2px solid var(--pink);background:#3a0a14;color:#fff;box-shadow:0 0 12px #ff2a3a55}
+#btnBand{white-space:nowrap;flex:none;font-family:var(--font-pixel);font-size:9px;padding:9px 11px;border-radius:9px;border:2px solid var(--pink);background:#3a0a14;color:#fff;box-shadow:0 0 12px #ff2a3a55}
 #btnBand.on{background:var(--pink);color:#1a0618;box-shadow:0 0 18px var(--pink)}
-#btnHelp{width:34px;height:34px;border-radius:50%;border:2px solid #5a1a26;background:#1b0a10;font-family:var(--font-pixel);font-size:11px}
+#btnHelp{flex:none;padding:0;width:34px;height:34px;border-radius:50%;border:2px solid #5a1a26;background:#1b0a10;font-family:var(--font-pixel);font-size:11px}
 
 /* tabs + panel */
 #tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px 6px}
@@ -134,7 +134,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .key.sc.w .dot{background:#9b6a4c99}
 .key.rt .dot{background:var(--amber);box-shadow:0 0 8px var(--amber);width:8px;height:8px;margin-left:-4px}
 .key.oos.w{filter:brightness(.55) saturate(.6)}
-.key.oos.b{opacity:.45}
+.key.oos.b{filter:brightness(.7)}
+.key.sc.b .dot{background:#ffd9a0cc}
+.key.rt.b .dot{background:var(--amber)}
 .key.ct .glow{opacity:.85;background:linear-gradient(transparent 30%,#b84dff 100%);box-shadow:inset 0 0 18px #b84dff}
 .key.nx .glow{opacity:.55;background:linear-gradient(transparent 40%,#41d3e3 100%)}
 .key.tg .glow{opacity:1;background:linear-gradient(transparent 15%,var(--pink) 100%);box-shadow:inset 0 0 22px var(--pink);animation:pulse .7s infinite alternate}
@@ -170,6 +172,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .tracks{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .tracks button{text-align:left;padding:9px 10px;border-radius:10px;border:2px solid #4d1822;background:#180a0f;font-size:13px}
 .tracks button.sel{border-color:var(--cyan);background:#0b2f3a}
+/* narrow phones: the tempo is already on the VHS read-out, so drop its chip and keep every button on screen */
+@media (max-width:480px){#chipBpm{display:none}.logo{font-size:23px}header{gap:7px}}
 @media (orientation:landscape){
   header{height:38px}
   #tabs button{padding:7px 2px}
@@ -191,7 +195,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <span class="logo">NEON KEYS</span>
     <span class="sp"></span>
     <button class="chip" id="chipKey" type="button" aria-label="Key and scale">--</button>
-    <span class="chip"><b id="bpmNum">108</b> BPM</span>
+    <span class="chip" id="chipBpm"><b id="bpmNum">108</b> BPM</span>
     <button id="btnBand" type="button" aria-pressed="false">&#9654; BAND</button>
     <button id="btnHelp" type="button" aria-label="Help">?</button>
   </header>
@@ -765,7 +769,7 @@ function fitKeyboard(song) {
 function openSong(id, learn) {
   const song = getSong(id); if (!song) return; songStop(true); initAudio(); if (ctx.state !== 'running') ctx.resume();
   if (bandOn) setBand(false); releaseAll();
-  SP.song = song; SP.active = true; SP.learn = !!learn; SP.done = false; S.songId = id; S.bpm = song.bpm; $('bpm').value = clamp(S.bpm, 60, 200); setEchoTime();
+  SP.song = song; SP.active = true; SP.learn = !!learn; SP.done = false; S.songId = id; S.bpm = song.bpm; showBpm(); setEchoTime();
   if (song.patch && PATCHES[song.patch]) { S.patch = song.patch; renderPatches(); }
   fitKeyboard(song); SP.pos = -2; SP.view = 0; SP.hits = 0; SP.miss = 0;
   $('hud').classList.add('on'); closePanel(); save();
@@ -979,9 +983,10 @@ function buildAssist() {
   $('progSel').addEventListener('change', e => { S.prog = +e.target.value; save(); curChord = null; });
   buildProgSelect(); $('chipKey').textContent = NOTE_NAMES[S.key].toUpperCase() + ' ' + (isMinorFamily() ? 'MIN' : 'MAJ');
 }
+function showBpm() { $('bpm').value = S.bpm; $('bpmOut').textContent = $('bpmNum').textContent = Math.round(S.bpm); }
 function buildBand() {
-  const bpm = $('bpm'); bpm.value = S.bpm; $('bpmOut').textContent = S.bpm; $('bpmNum').textContent = Math.round(S.bpm);
-  bpm.addEventListener('input', () => { S.bpm = +bpm.value; $('bpmOut').textContent = S.bpm; $('bpmNum').textContent = S.bpm; setEchoTime(); save(); });
+  const bpm = $('bpm'); showBpm();
+  bpm.addEventListener('input', () => { S.bpm = +bpm.value; showBpm(); setEchoTime(); save(); });
   const sw = $('swing'); sw.value = S.swing; $('swingOut').textContent = S.swing; sw.addEventListener('input', () => { S.swing = +sw.value; $('swingOut').textContent = S.swing; save(); });
   const parts = $('partsRow'); [['pad', 'PAD'], ['bass', 'BASS'], ['arp', 'ARP'], ['drums', 'DRUMS']].forEach(([k, l]) => { const b = pillBtn(l, '', () => { S.parts[k] = !S.parts[k]; b.setAttribute('aria-pressed', S.parts[k]); save(); }, S.parts[k]); parts.appendChild(b); });
   const bs = $('beatSel'); Object.keys(BEATS).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = BEATS[k].name; bs.appendChild(o); }); bs.value = S.beat; bs.addEventListener('change', () => { S.beat = bs.value; save(); });
