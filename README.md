@@ -13,6 +13,7 @@ students and anyone building their own games.
 | Buzz Box | `buzz-box/` | A 1970s pen organ: buzzy tunes, drawn melodies and warped-tape sounds |
 | Chroma Sampler | `chroma-sampler/` | Record or load sounds, play them on 16 pads, change your voice, export WAVs |
 | Pipe Rig | `pipe-rig/` | A techno drum machine played on plastic pipes, oil drums and scrap |
+| Neon Keys | `synth-80s/` | An 80s synth with auto assist (key lights, one-finger chords, auto band), songs that light up the keys, and MIDI import |
 
 Each tool is one self-contained `index.html` with no libraries. Copy the folder
 anywhere, or open the file straight from your computer, and it works.
@@ -184,3 +185,20 @@ Microphone features need the web page itself (Safari or Chrome), not a preview w
 | Export | A loop of 1, 2 or 4 bars (seamless if you like), the selected pad, or all pads as a zip of WAVs. |
 
 The effects chain is built once and used both live and by the WAV renderer, so exports sound like the pads.
+
+---
+
+# Neon Keys · 80s Synth with Lights (`synth-80s/`)
+
+A phone-first 80s synthwave keyboard in a dark red neon, VHS look. It installs to the iPhone Home Screen (Share, then Add to Home Screen),
+works offline, and plays even with the silent switch on.
+
+- **Sounds:** synth lead, brass stab, dark pad, sub bass, glass bell and arp pluck, with cutoff, resonance, attack, release, chorus, echo and reverb.
+- **Auto assist:** pick a key and scale and the keys show a gold home note and dots on the notes that fit. SNAP TO KEY moves a wrong note to the nearest right one.
+  ONE-FINGER CHORDS play a triad or 7th chord from one key. The BAND button runs drums, bass, pad and an arpeggio in the key, and the keys glow for the best notes over the current chord.
+- **Arpeggiator and HOLD:** up, down, up and down, random or as played, in 1/16, 1/8 or 1/4 notes over 1 to 3 octaves.
+- **Songs:** WATCH plays a song while notes fall onto the keys and the keys light up. LEARN waits for you to press each red key. Speed 50 to 125%.
+  Built in are five originals in an 80s style and four public-domain tunes. Add more in `SONGS_SRC` (the format is explained above it).
+- **LOAD MIDI FILE:** any `.mid` file lights up the keys the same way. The last three loaded songs are remembered on the phone.
+- **No chart songs are included.** A song is copyrighted even when the app is free and not for sale, so only add music you wrote or that is in the public domain.
+- **After editing:** change `CACHE` in `sw.js` (for example to `neonkeys-2`) so phones fetch the new version.
